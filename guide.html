@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>买买镇导入说明</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.85 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1e3b2f;margin:0 auto;max-width:780px;padding:30px 22px 90px;background:#fbfbf6}p{margin:10px 0}h1,h2{font-family:"Songti SC",serif;line-height:1.4;margin:30px 0 14px}h1{font-size:2rem}h2{font-size:1.35rem}li{margin-bottom:10px}ol,ul{padding-left:1.3em}code,pre{background:#e6ede5;border-radius:4px;font-size:.93em;color:#164533;overflow-wrap:anywhere}pre{padding:14px;white-space:pre-wrap}a{color:#137353;text-underline-offset:4px}strong{color:#973c24}section{border-top:1px solid #d9e1d7;margin-top:28px}table{border-collapse:collapse;width:100%;margin:18px 0}td,th{text-align:left;padding:6px 8px;border:1px solid #dbe0d3}th{background:#e7ede2}
+</style></head><body>
+<h1>把买买镇导入服务器</h1>
+<p>按 Minecraft Java 1.21.1 制作，使用 Sponge Schematic v2，数据版本 3953。请使用支持目标服务器版本的 WorldEdit。地图中的正北是 Z 减小的方向。</p>
+<p><strong>先在备份或空白测试世界试贴一块。</strong>图纸会写入地形和水。整张图有 192,937,984 个位置，文件压缩后的大小不能反映粘贴所需的内存。建议先用分块版。</p>
+<section><h2>只想试贴温泉或庭院</h2>
+<p>保存 <code>maimai_gardens.zip</code>，解压后可以单独加载山吹温泉、听雨庭、白砂院和蓝染长院。每栋建筑的地板在原点上方两格，西北下角坐标和尺寸见包内《独立建筑.csv》。例如把山吹温泉放到空白测试区时，先在计划的西北下角站好，再执行以下两行。</p>
+<pre>//schem load yamabuki
+//paste -a</pre>
+<p>温泉南门正对进城方向。走进院内，玄关在正前方，右手边为更衣间和浴池。露天池的水温和普通水相同，池底的灵魂沙会在水中产生气泡。</p>
+</section><section><h2>先看车站所在的分块</h2>
+<ol>
+<li>从导出面板保存 <code>maimai_64.zip</code>，解压到插件的图纸目录。Bukkit 或 Paper 通常使用 <code>plugins/WorldEdit/schematics/</code>。把 .schem 文件直接放在该目录下，保留 CSV 供对照。</li>
+<li>在空白世界中开启创造飞行，按以下示例把脚所在方块对齐到西北下角。默认粘贴原点是玩家脚所在的方块，若已开启其他放置模式，先恢复为玩家位置。只执行每行的命令。</li>
+</ol>
+<pre>/tp @s 384.5 32 384.5
+//schem load maimai_x0384_z0384_y032
+//paste -a</pre>
+<p>这一块覆盖 X 384 至 511、Z 384 至 511。车站跨过了两条分块边界。要看到完整站房和广场，再按同样方法贴入下表另三块。每次都按表移动，加载同名文件，不要旋转图纸。粘贴后及时飞到地表上方，避免人在石层里。</p>
+<table><thead><tr><th>文件名</th><th>脚所在方块 X Y Z</th></tr></thead><tbody>
+<tr><td>maimai_x0384_z0384_y032</td><td>384 32 384</td></tr>
+<tr><td>maimai_x0512_z0384_y032</td><td>512 32 384</td></tr>
+<tr><td>maimai_x0384_z0512_y032</td><td>384 32 512</td></tr>
+<tr><td>maimai_x0512_z0512_y032</td><td>512 32 512</td></tr>
+</tbody></table>
+<p>按压缩包里的《分块坐标.csv》完成其他分块。一边为 8 块，每块 128 格，底部均为 Y 32，上方的空层已裁去。水体跨块时，建议在暂时关闭流体更新的测试环境完成相邻分块，完成后检查河岸和水面。</p>
+</section><section><h2>有足够内存时可整图导入</h2>
+<p>用整张 <code>maimai_1024.schem</code> 时，放置点为 X 0、Y 32、Z 0。整图和分块是同一份模型，选其中一种即可。</p>
+<pre>/tp @s 0.5 32 0.5
+//schem load maimai_1024
+//paste -a</pre>
+<p><code>-a</code> 跳过空气，适合已清空的区域。原世界高处的旧建筑、山体和室内残留方块也会保留。若需换位置，设新原点为 A、B、C，则所有表格坐标分别加 A、B 减 32、C。海面在 B 加 31，最高方块在 B 加 183，注意世界高度限制。</p>
+</section>
+<section><h2>进入小镇</h2>
+<p>贴好后可以用 <code>/tp @s 500.5 74 534.5</code> 到站前广场。海面为 Y 63，站台为 Y 74，神社平台为 Y 121。外框 X 250 至 689、Z 310 至 749，面积 193,600 格，含梯田、主神社、码头、铁路、林地和水面空隙，占全图约 18.46%。外框以外的 11 间小社供野外探索。</p>
+<p>《NPC站位.csv》以脚所在方块计，插件若接受小数，建议在 X 和 Z 上加 0.5，让角色站在方块正中。名字和职业来自 2021 年的 NyaaPlayerCoser 配置。图纸内没有生物实体、商店价格、任务脚本或自动发车系统。车站的轨道和两侧铁路用于布景。</p>
+<p>六层公共梯田含田埂共 9,168 格。地表高度图为 8 位灰度图，每个像素值是地形本身的 Y，水下取河床或海床。建筑与树木的高度不计入。平面图按最高可见方块着色。</p>
+<p>脚本已逐格比较整图和分块，核对原版方块状态、告示牌和从广场到 105 个位置的通路。网页显示的是方块配色示意，玻璃、栅栏、楼梯、植物等有简化。尚未在实际服务器上测试区块更新、光照、流体和插件兼容性。</p>
+</section>
+<section id="refs"><h2>造景和技术资料</h2>
+<p>这些链接提供布局和植物形态参考，地图和图纸可从导出面板下载。</p>
+<ul>
+<li><a href="https://www.ine-kankou.jp/funaya">伊根町观光协会的舟屋介绍</a>。一面临水，一面接街，作为东岸船屋的空间参考。</li>
+<li><a href="https://www.amanohashidate.jp/spot/amanohashidate/">天桥立观光指南</a>。参考沙岸和松带之间的留白。</li>
+<li><a href="https://senmaida.com/the-oyama-senmaida-hozonkai/">大山千枚田保存会</a>。田埂沿坡面折弯，六级田块通过东侧田间路连接。</li>
+<li><a href="https://www.japan.travel/en/spot/1128/">日本国家旅游局的伏见稻荷大社介绍</a>。参道用连续鸟居和石灯笼标出上山方向。</li>
+<li><a href="https://plants.ces.ncsu.edu/plants/pinus-thunbergii/">北卡罗来纳州立大学</a>和<a href="https://landscapeplants.oregonstate.edu/plants/pinus-thunbergii">俄勒冈州立大学</a>的日本黑松资料。海风侧树干倾斜，分枝形成偏向一侧的树冠。</li>
+<li><a href="https://github.com/SpongePowered/Schematic-Specification/blob/master/versions/schematic-2.md">Sponge Schematic v2 规范</a>、<a href="https://worldedit.enginehub.org/en/latest/usage/clipboard/">WorldEdit 剪贴板文档</a>和<a href="https://github.com/PrismarineJS/minecraft-data">PrismarineJS 方块数据</a>。三维渲染使用 Three.js r160。</li>
+</ul></section></body></html>

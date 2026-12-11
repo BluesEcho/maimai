@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf4">
+<title>买买镇 | 河口半岛地图</title>
+<meta name="description" content="从买买镇站出发，逛商店街、山吹温泉和舟屋湾。查看 1024 × 1024 格的 Minecraft 河口半岛、30 位 NPC 的步行路线和可下载的 WorldEdit 图纸。">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://bluesecho.com/maimai/">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg?v=a27d4a8ad391">
+<meta property="og:type" content="website">
+<meta property="og:title" content="买买镇 | 河口半岛地图">
+<meta property="og:url" content="https://bluesecho.com/maimai/">
+<meta property="og:description" content="从买买镇站出发，逛商店街、山吹温泉和舟屋湾。查看 1024 × 1024 格的 Minecraft 河口半岛、30 位 NPC 的步行路线和可下载的 WorldEdit 图纸。">
+<meta property="og:image" content="https://bluesecho.com/maimai/assets/town.jpg?v=a9cae0f23d01">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="860">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/town.jpg?v=a9cae0f23d01" as="image">
+<link rel="stylesheet" href="assets/style.css?v=aa7918c186a9">
+</head>
+<body>
+<header>
+ <div class="brand"><svg class="stamp" viewBox="0 0 60 54" fill="none" aria-hidden="true">
+   <circle cx="40" cy="15" r="10" fill="#dc613d"/>
+   <path d="M3 34 22 8l14 2 11 19 7 3v3H3Z" fill="#faf9f1"/>
+   <path d="M2 35 21 11l11 12 5-6 19 18H45L37 25l-5 5-11-11-7 10 8-5 8 8-3 3H2Z" fill="#205841"/>
+   <path d="M5 40q9-5 19 0t19 0q6-3 11-2M13 46q6-1 12 1t18-1" stroke="#205841" stroke-width="3.7" stroke-linecap="round"/>
+ </svg><div><h1>买买镇</h1><small>MAIMAI TOWN</small></div></div>
+ <nav aria-label="地图模式">
+   <button id="three" class="sel"><i data-i="box"></i>三维地图</button>
+   <button id="flat"><i data-i="plan"></i>平面图</button>
+   <button id="station"><i data-i="train"></i>车站详图</button>
+ </nav>
+ <div class="headright"><button class="plain" id="about" aria-label="了解地图" title="地图设计与操作"><i data-i="info"></i></button>
+ <button class="primary" id="export"><i data-i="down"></i><span class="long">导出图纸</span><span class="short">导出</span></button></div>
+</header>
+<main>
+ <aside id="directory">
+   <div class="heading">
+      <div class="hrow"><h2>河口半岛</h2><button class="plain" id="fold" title="收起目录" aria-label="收起目录"><i data-i="fold"></i></button></div>
+      <div class="dims">1024 × 1024 格<span></span>Java 1.21.1</div>
+   </div>
+   <div class="tabs" role="group" aria-label="地图目录"><button id="places" class="active">地点</button><button id="people">NPC <small>30</small></button></div>
+   <label class="query" hidden><i data-i="search"></i><input id="search" type="search" placeholder="搜索名字、职业或店铺" aria-label="搜索 NPC"></label>
+   <div id="list"></div>
+   <div class="base"><button id="overview"><i data-i="extent"></i>查看完整地图</button></div>
+ </aside>
+ <section id="atlas" aria-label="地图视窗">
+   <div id="stage"><canvas id="space" aria-label="买买镇三维方块地图"></canvas><canvas id="plane" hidden aria-label="买买镇半岛平面地图"></canvas><canvas id="routes"></canvas><div id="pins"></div></div>
+   <div id="load"><img src="assets/town.jpg?v=a9cae0f23d01" alt="买买镇河口半岛鸟瞰" fetchpriority="high">
+   <div class="loadMessage"><span id="loadingText" role="status" aria-live="polite">正在打开买买镇…</span><progress id="progress" aria-label="三维地图加载进度" max="100" value="0"></progress></div></div>
+   <noscript><p class="noJS">三维地图需要启用 JavaScript。<a href="downloads/map.png?v=b50db9f7f2ee">打开平面图</a></p></noscript>
+   <div class="float tools">
+     <button id="showList" title="展开目录" aria-label="展开目录"><i data-i="menu"></i><span>目录</span></button>
+     <button id="layers"><i data-i="layers"></i>图层</button>
+     <button id="home" aria-label="回到全镇视角" title="回到全镇视角"><i data-i="house"></i></button>
+   </div>
+   <div class="paper" id="layerMenu" hidden>
+     <label><input id="labels" type="checkbox" checked>地点名称</label>
+     <label><input id="roadLayer" type="checkbox">主路和铁道</label>
+     <label><input id="area" type="checkbox">镇区范围</label>
+     <label><input id="shrines" type="checkbox">山间小社</label>
+     <div id="areaText" hidden>含农田、神社、桥和码头的 440 × 440 格外框占全图 18.46%。</div>
+   </div>
+   <button id="north" aria-label="正北朝上" title="正北朝上"><div id="dial"><b>N</b><svg viewBox="0 0 38 38"><path d="M19 1 25 19H13Z" fill="#cf4a30"/><path d="M19 37 13 19H25Z" fill="#294f41"/></svg></div></button>
+   <div class="float zoom">
+     <button aria-label="放大" id="plus" title="放大"><i data-i="plus"></i></button>
+     <button aria-label="缩小" id="minus" title="缩小"><i data-i="minus"></i></button>
+     <button aria-label="全屏" id="full" title="全屏"><i data-i="full"></i></button>
+   </div>
+   <div class="status"><span id="meter"></span><span id="loc"></span></div>
+   <div id="hint">拖动旋转　右键平移　滚轮缩放</div>
+   <button id="mini" title="点击小地图定位" aria-label="缩略地图，点击定位"><canvas id="minimap" width="300" height="300"></canvas></button>
+   <div class="paper" id="card" aria-live="polite" hidden></div>
+   <div id="alert" role="status" hidden></div>
+ </section>
+</main>
+<dialog id="pop"><div class="dh"><h2 id="title"></h2><button id="close" class="plain" aria-label="关闭"><i data-i="x"></i></button></div><div id="content"></div></dialog>
+<template id="downloads">
+ <p class="tip">按地图西北下角 X 0、Y 32、Z 0 粘贴，海面位于 Y 63。首次导入建议使用空白测试世界。</p>
+ <div class="files">
+   <a href="downloads/maimai_1024.schem?v=82d020dcaff0" download="maimai_1024.schem"><i data-i="box"></i><div>整张半岛 <em>WorldEdit</em><small>1024 × 1024 格，高 184 格，建议分块导入</small></div><b>SCHEM</b></a>
+   <a href="downloads/maimai_64.zip?v=69f33db613ae" download="maimai_64.zip"><i data-i="layers"></i><div>64 个分块<small>每块 128 × 128 格，内附粘贴坐标</small></div><b>ZIP</b></a>
+   <a href="downloads/maimai_gardens.zip?v=b1aa9ae96899" download="maimai_gardens.zip"><i data-i="spa"></i><div>温泉和庭院<small>山吹温泉、听雨庭、白砂院和蓝染长院</small></div><b>ZIP</b></a>
+   <a href="downloads/map.png?v=b50db9f7f2ee" download="半岛平面图.png"><i data-i="plan"></i><div>半岛平面图<small>正北朝上，每像素对应一格</small></div><b>PNG</b></a>
+   <a href="downloads/npc.csv?v=6bf542f7adc7" download="NPC站位.csv"><i data-i="person"></i><div>NPC 站位<small>30 位角色的职业、建筑、坐标和朝向</small></div><b>CSV</b></a>
+   <a href="downloads/places.csv?v=64bcbd29eba4" download="地点坐标.csv"><i data-i="pin"></i><div>地点坐标<small>车站、民居、商铺、神社和自然景观</small></div><b>CSV</b></a>
+   <a href="downloads/maimai_station.litematic?v=2eda523470db" download="maimai_station.litematic"><i data-i="train"></i><div>买买镇站<small>车站单体投影，41 × 28 × 17 格</small></div><b>LITEMATIC</b></a>
+ </div>
+ <div class="endlinks"><a href="guide.html?v=6281d5038b5f" target="_blank" rel="noopener">查看 WorldEdit 导入步骤</a><a href="downloads/height.png?v=0ffa32706334" download="地表高度.png">下载地表高度图</a></div>
+</template>
+<template id="info">
+ <div class="prose">
+ <h3>河流在镇西入海</h3>
+ <p>买买镇靠东湾避风，西边的铁桥接到山脚。站前摆了四个摊位，向南是商店街，向北过平交道就能上山泡温泉。广场两边的长椅各留着一块年份牌。</p>
+ <p>主镇连同六层公共梯田、山顶神社、码头和铁路都在 X 250 至 689、Z 310 至 749 之间。即使把林地和水面空隙一起算入，外框也只占整张地图的 18.46%。</p>
+ <h3>怎么查看</h3>
+ <p>拖动旋转，按住 Shift 或右键拖动平移，滚轮缩放。触屏用单指旋转、双指平移或缩放。点击右上方的指北针可转回正北。</p>
+ <p>切到平面图可以逐格找坐标。目录保留 2021 年活动的 30 位 NPC，选中名字就能看从站前广场步行到店内的路线。图纸只包含建筑和地形，NPC 需要由服务器插件配置。</p>
+ <p>三维地图中选中温泉、庭院或店铺后，点“看室内”可隐藏屋顶和上层。点击地点名旁的链接图标可分享这个位置。三维图按实际方块位置绘制，栅栏、玻璃、灯笼和植物等采用简化外形。车站详图支持逐层查看和选取材料。</p>
+ <h3>造景参考</h3>
+ <p>舟屋沿水排开，背面接街，参考了伊根湾。海岬松带参考天桥立，弯曲的田埂参考大山千枚田。海边的松树有斜干和偏向一侧的树冠，山上用高杉和阔叶树混植。</p>
+ <a href="guide.html?v=6281d5038b5f#refs" target="_blank" rel="noopener">查看资料出处</a>
+ </div>
+</template>
+<script defer src="assets/three.js?v=d414c24c85f4"></script>
+<script defer src="data/atlas.js?v=1ad917a22ac1"></script>
+<script defer src="assets/render.js?v=99c47fe89d4d"></script>
+<script defer src="assets/app.js?v=2b7f9c48bc12"></script>
+</body>
+</html>
