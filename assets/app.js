@@ -161,7 +161,13 @@ const stroll=(()=>{
     ['上层采场','上层采场',157,55,521,1.45,.135,80],
     ['下层采场','下层采场',148,42,560,3.12,.12,82],
     ['赤石支巷','下层采场',180,42,571,.61,.07,78],
-    ['稻穗坂顶','稻穗坂',427,109,333,3.10,-.158,76]
+    ['稻穗坂顶','稻穗坂',427,109,333,3.10,-.158,76],
+    ['神社回望','卷卷神社',535,122,388,3.14159,-0.26,61],
+    ['银杏街','旧书铺',447,75,530,1.55,0.09,76],
+    ['书铺街角','旧书铺',427,76,526,-2.15,0.11,77],
+    ['桥下灯影','小船埠',548,66,608,-0.515,0.079,69],
+    ['北防波堤','舟屋湾',646,66,536,-2.61,0.13,71],
+    ['南防波堤','舟屋湾',678,66,625,0.26,0.08,66]
   ]
   const menu=$('stops'),stick=$('joystick'),thumb=stick.querySelector('span')
   const size=1024*1024,byCell=new Map(),keys=new Set()
@@ -238,7 +244,7 @@ const stroll=(()=>{
       if(tag==='外海松岛')return spots.find(s=>s[0]==='望海台')
       if(named)return named
       const other=spots.find(s=>s[1]===tag)
-      if(other&&tag!=='道具铺')return other
+      if(other&&tag!=='道具铺'&&tag!=='旧书铺')return other
     }
     const heading=a?.face||site?.[5]||shop?.[4]
     const route=DATA.routes[a?.name||routeFor(p)]
@@ -781,6 +787,10 @@ function showCard(){
       else if(mode==='3d')act('到井底',()=>stroll.enter(find('下层采场')))
     }else act('看井下',()=>openMine(p))
   }
+  if(!routeKey&&mode==='3d'&&!view.cut){
+    const scenic={'卷卷神社':['神社回望','回望海湾'],'舟屋湾':['北防波堤','去北防波堤'],'潮见桥':['桥下灯影','从埠头看桥'],'旧书铺':['书铺街角','看银杏街']}[p.name]
+    if(scenic&&!a)act(scenic[1],()=>stroll.enter(p,null,stroll.spots.find(s=>s[0]===scenic[0])))
+  }
   if(p.name==='稻穗坂'&&!routeKey&&mode==='3d')act('从坂顶俯瞰',()=>stroll.enter(p,null,stroll.spots.find(s=>s[0]==='稻穗坂顶')))
   if(p.name==='山吹温泉'&&!routeKey&&mode==='3d')act('露天风吕',()=>{view.cut=null;setPose(601,87,432,54,.93,.91,45);showCard()})
   if(p.name==='舟屋湾'&&!routeKey)act('登上潮见丸',()=>select(find('潮见丸')))
@@ -1286,7 +1296,7 @@ async function loadBytes(part){
 }
 async function decodeScene(){
   const [shape,green,change,height]=await Promise.all(PUBLIC.parts.map(loadBytes))
-  const N=green.length,voxels=new Uint8Array(N*11)
+  const N=green.length,voxels=new Uint8Array(N*14)
   voxels.set(shape.subarray(0,N*4));voxels.set(shape.subarray(4*N),7*N)
   let g=0,z=0,y=0
   for(let i=0;i<N;i++){

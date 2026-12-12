@@ -1,6 +1,6 @@
 async function makeRenderer(canvas,cells){
   const [raw,height]=[cells.voxels,cells.elev]
-  const N=raw.length/11
+  const N=raw.length/14
   if(N!==cells.count.reduce((a,b)=>a+b,0))throw new Error('模型数据长度不符')
   const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'})
   renderer.setClearColor(0x000000,0)
@@ -27,13 +27,14 @@ async function makeRenderer(canvas,cells){
     attribute vec4 voxel;
     attribute vec4 tone;
     attribute vec4 bounds;
-    attribute vec2 ambient;
+    attribute vec4 ambient;
     varying vec3 rgb;
     varying vec3 coord;
     varying vec3 surf;
     varying vec3 local;
     varying float type;
     varying float amount;
+    varying float coolLight;
     varying float dist;
     void main(){
       vec3 foot=voxel.xzy+modelMatrix[3].xyz;
@@ -58,7 +59,10 @@ async function makeRenderer(canvas,cells){
       if(!(inside&&side==0.&&foot.y==roof)&&mod(floor(tone.w/flag),2.)<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
       local=mix(lo,hi,corner);coord=foot+local;
       float diffuse=side==0.?(surf.y>0.?1.025:.705):.758+.127*dot(surf,vec3(-.8,0.,.65));
-      type=voxel.w;amount=bounds.x/15.;
+      type=mod(voxel.w,64.);
+      coolLight=floor(voxel.w/64.)/3.;
+      float pair=side==0.?bounds.x:(side==1.?ambient.z:ambient.w);
+      amount=mod(floor(pair/(dot(surf,vec3(1.))>0.?16.:1.)),16.)/15.;
       rgb=tone.xyz/255.;
       if(inside&&type!=8.)rgb=min(vec3(1.),rgb*vec3(1.32,1.24,1.18)+.054);
       if(isolated){
@@ -76,8 +80,8 @@ async function makeRenderer(canvas,cells){
       if(side!=0.)rgb=rgb*vec3(.97,.995,1.02)+vec3(.013,.025,.048);
       if(walk>.5 && night<.5 && type!=8. && type!=9.){
         float bounce=smoothstep(.1,.91,amount)*.8+.1;
-        rgb=rgb*vec3(1.092,1.061,1.028)+vec3(.097,.057,.017)*bounce;
-        rgb*=vec3(1.+.13*bounce,1.+.048*bounce,1.);
+        rgb=rgb*vec3(1.066,1.055,1.04)+mix(vec3(.073,.049,.023),vec3(.027,.055,.066),coolLight)*bounce;
+        rgb*=1.+mix(vec3(.093,.035,0.),vec3(0.,.046,.052),coolLight)*bounce;
       }
       dist=walk>.5?length(coord-target):dot(target-coord,dir);
       gl_Position=projectionMatrix*viewMatrix*vec4(coord,1.);
@@ -85,6 +89,7 @@ async function makeRenderer(canvas,cells){
     fragmentShader:`
     uniform float reflectPass;
     uniform float tide;
+    uniform vec3 dir;
     uniform vec3 target;
     uniform sampler2D mirrorMap;
     uniform mat4 mirrorMatrix;
@@ -97,6 +102,7 @@ async function makeRenderer(canvas,cells){
     varying vec3 surf;
     varying float type;
     varying float amount;
+    varying float coolLight;
     varying float dist;
     float hash(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
     float gap(float d,float w){return 1.-step(w,min(fract(d),1.-fract(d)));}
@@ -248,15 +254,26 @@ async function makeRenderer(canvas,cells){
         c=mix(c,litStone,depth*(1.-night));
       }
       if(night>.001){
-        float light=smoothstep(.016,1.,amount);
-        vec3 moon=rgb*vec3(.255,.327,.51)+vec3(.016,.032,.081);
-        vec3 lit=c*vec3(1.24,.90,.49)+vec3(.22,.106,.035);
-        vec3 evening=mix(moon+(c-rgb)*.42,lit,pow(light,1.34)*.94);
-        if(foliage)evening*=vec3(.81,.95,.91);
-        if(glass)evening=mix(evening,vec3(1.,.646,.291),smoothstep(.08,.86,amount)*(.83-.42*detail*max(gap(uv.x,.07),gap(uv.y,.055))));
+        float lamp=smoothstep(.026,1.,amount);
+        vec3 moon=rgb*vec3(.242,.328,.52)+vec3(.018,.034,.081);
+        vec3 lit=c*mix(vec3(1.19,.922,.60),vec3(.72,1.01,1.04),coolLight)
+                +mix(vec3(.16,.076,.026),vec3(.054,.106,.115),coolLight);
+        vec3 evening=mix(moon+(c-rgb)*.45,lit,pow(lamp,1.52)*.92);
+        if(foliage)evening*=vec3(.81,.94,.91);
+        if(glass){
+          float bars=detail*max(gap(uv.x,.07),gap(uv.y,.055));
+          vec3 paper=mix(vec3(1.,.697,.365),vec3(.66,.921,.948),coolLight);
+          // 彩色玻璃保留灯罩颜色，白色窗纸才透出室内灯色。
+          float red=smoothstep(.065,.20,rgb.r-max(rgb.g,rgb.b));
+          float blue=smoothstep(.335,.50,1.-rgb.r/max(.01,rgb.g));
+          paper=mix(paper,vec3(1.,.20,.09),red);
+          paper=mix(paper,vec3(.185,.88,.915),blue);
+          evening=mix(evening,paper,smoothstep(.095,.84,amount)*(.92-.53*bars));
+        }
         if(water){
           float shimmer=hash(floor(vec3(coord.x*1.5,coord.z*6.,coord.y*.5)));
-          evening=mix(c*vec3(.17,.32,.46)+vec3(.004,.032,.084),vec3(.95,.524,.196),pow(amount,1.65)*(.27+.42*shimmer));
+          vec3 gleam=mix(vec3(.94,.559,.242),vec3(.24,.81,.81),coolLight);
+          evening=mix(c*vec3(.16,.299,.447)+vec3(.004,.029,.085),gleam,pow(amount,1.9)*(.20+.32*shimmer));
           if(type==24.)evening+=vec3(.07,.11,.12);
         }
         c=mix(c,evening,night);
@@ -264,21 +281,26 @@ async function makeRenderer(canvas,cells){
       if(water && abs(coord.y-tide)<.009 && tide>0. && surf.y>.5 && type==8.){
         vec4 mirror=mirrorMatrix*vec4(coord,1.);
         vec2 uvMirror=mirror.xy/mirror.w*.5+.5;
-        vec3 ray=normalize(coord-target);
+        vec3 ray=walk>.5?normalize(coord-target):-dir;
         float gap=1.-clamp(-ray.y,0.,1.);
         vec2 grid=floor(coord.xz*16.);
         float ripple=hash(vec3(floor(grid.x*.17),0.,grid.y))-.5;
         float swell=sin(dot(coord.xz,vec2(1.84,3.81))+sin(coord.x*.87)*.79);
-        uvMirror+=vec2(.0055*ripple,.011*swell+.032*ripple)*(.61+.54*gap);
-        vec3 reflected=texture2D(mirrorMap,clamp(uvMirror,.001,.999)).rgb;
-        float bright=smoothstep(.42,.88,reflected.r);
-        float fresnel=(.065+.33*gap*gap+.13*night*gap+.29*bright*night);
-        c=mix(c,reflected*vec3(.93,.98,1.),clamp(fresnel,0.,.77));
-        c+=vec3(.38,.245,.106)*bright*night*smoothstep(.22,.53,ripple+.08*swell);
-        c+=vec3(.041,.056,.064)*smoothstep(.85,1.,swell+.12*ripple)*gap;
+        float wobble=walk>.5?min(1.,19./max(1.,dist)):min(.78,25./size);
+        uvMirror+=vec2(.004*ripple,.008*swell+.020*ripple)*wobble*(.54+.52*gap);
+        vec4 reflected=texture2D(mirrorMap,clamp(uvMirror,.001,.999));
+        float bright=smoothstep(.33,.83,max(reflected.r,reflected.g*.92));
+        float fresnel=.083+.36*gap*gap+.16*night*gap+.40*bright*night;
+        float fade=walk>.5?1.:1.-smoothstep(167.,245.,size);
+        float edgeFade=smoothstep(0.,.018,min(min(uvMirror.x,uvMirror.y),min(1.-uvMirror.x,1.-uvMirror.y)));
+        float show=fade*edgeFade*reflected.a;
+        c=mix(c,reflected.rgb*vec3(.94,.985,1.),clamp(fresnel,0.,.83)*show);
+        c+=reflected.rgb*.39*bright*night*show*smoothstep(.14,.53,ripple+.1*swell);
+        c+=vec3(.033,.05,.061)*smoothstep(.85,1.,swell+.12*ripple)*gap*fade;
       }
       if(emissive){
-        vec3 warm=mix(vec3(1.,.878,.563),vec3(1.,.765,.32),night);
+        vec3 warm=mix(vec3(.899,.773,.573),vec3(1.,.824,.469),night);
+        float shade=mix(1.,.75+.11*surf.y+.055*surf.z,.88*(1.-night));
         if(type==36.){
           float rim=max(gap(uv.x,.094),gap(uv.y,.094));
           c=mix(vec3(.83,.98,.96),vec3(.43,.69,.67),rim*detail*.89);
@@ -292,10 +314,11 @@ async function makeRenderer(canvas,cells){
           float lum=.53-abs(uv.x-.5)*2.+.05*tex;
           c=warm+near*lum*vec3(.01,.17,.32);
         }
-        c+=vec3(.036*tex);
+        c=(c+vec3(.028*tex))*shade;
       }
       vec3 haze=mix(vec3(.83,.905,.922),vec3(.095,.16,.286),night);
-      float mist=walk>.5?smoothstep(35.,370.,dist)*.94:smoothstep(.16,.82,dist/max(size,95.))*.2;
+      float farFog=.49*smoothstep(54.,374.,dist)+.50*smoothstep(273.,403.,dist);
+      float mist=walk>.5?farFog:smoothstep(.16,.82,dist/max(size,95.))*.17;
       c=mix(c,haze,mist);
       float opacity=1.;
       if(glass){
@@ -333,7 +356,7 @@ async function makeRenderer(canvas,cells){
     const solid=new Uint8Array(total*16),glass=new Uint8Array(windows*16)
     let sk=0,gk=0,low=256,high=0
     for(let j=start;j<start+len;j++){
-      const parts=state[idAt(j)],y=raw[j+2*N],lit=raw[j+8*N]&15
+      const parts=state[idAt(j)],y=raw[j+2*N],temperature=(raw[j+8*N]&3)<<6
       low=Math.min(low,y);high=Math.max(high,y)
       if(parts[0][3]===8&&(raw[j+7*N]&1)&&y>=63){
         const key=((region>>4)*8+(raw[j+N]>>3))*128+(region%16)*8+(raw[j]>>3)
@@ -345,15 +368,15 @@ async function makeRenderer(canvas,cells){
       let k=windowBlock?gk:sk
       for(let i=0;i<parts.length;i++){
         const piece=parts[i],col=piece[4]
-        data[k++]=raw[j];data[k++]=raw[j+N];data[k++]=y;data[k++]=piece[3]
+        data[k++]=raw[j];data[k++]=raw[j+N];data[k++]=y;data[k++]=piece[3]|temperature
         if(col<0){
           data[k++]=raw[j+4*N];data[k++]=raw[j+5*N];data[k++]=raw[j+6*N]
         }else{
           data[k++]=col>>16;data[k++]=col>>8;data[k++]=col
         }
-        data[k++]=raw[j+7*N];data[k++]=lit
+        data[k++]=raw[j+7*N];data[k++]=raw[j+11*N]
         data[k++]=piece[0];data[k++]=piece[1];data[k++]=piece[2]
-        data[k++]=raw[j+9*N];data[k++]=raw[j+10*N];k+=2
+        data[k++]=raw[j+9*N];data[k++]=raw[j+10*N];data[k++]=raw[j+12*N];data[k++]=raw[j+13*N]
       }
       if(windowBlock)gk=k
       else sk=k
@@ -362,7 +385,7 @@ async function makeRenderer(canvas,cells){
     function addParts(data,material,g){
     const buffer=new THREE.InstancedInterleavedBuffer(data,16,1)
     for(const [name,offset] of [['voxel',0],['tone',4],['bounds',8]])g.setAttribute(name,new THREE.InterleavedBufferAttribute(buffer,4,offset))
-    g.setAttribute('ambient',new THREE.InterleavedBufferAttribute(buffer,2,12))
+    g.setAttribute('ambient',new THREE.InterleavedBufferAttribute(buffer,4,12))
     g.instanceCount=data.length/16
     const mesh=new THREE.Mesh(g,material)
     mesh.position.set((region%16)*64,0,(region>>4)*64)
@@ -435,27 +458,28 @@ async function makeRenderer(canvas,cells){
   scene.add(plaques)
   // 局部发光，使用与图纸相同的灯位。深度测试保证实体遮住背后的灯。
   const lights=new THREE.BufferGeometry()
-  lights.setAttribute('position',new THREE.Float32BufferAttribute(DATA.lamps.flatMap(([x,y,z])=>[x+.5,y+.52,z+.5]),3))
-  lights.setAttribute('cool',new THREE.Float32BufferAttribute(DATA.lamps.map(p=>p[3]),1))
+  lights.setAttribute('position',new THREE.Float32BufferAttribute(DATA.lamps.flatMap(([x,y,z,t,h])=>[x+.5,y+h/16,z+.5]),3))
+  lights.setAttribute('bulb',new THREE.Float32BufferAttribute(DATA.lamps.flatMap(p=>[p[3],p[4]===8 ? .509 : .204,p[5]]),3))
   const glow=new THREE.Points(lights,new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:unis,
     vertexShader:clip+`
-    attribute float cool;
+    attribute vec3 bulb;
+    uniform float tide,reflectPass;
     uniform float px;
     varying float tint;
     varying float fade;
     void main(){
       vec3 ray=walk>.5?normalize(target-position):dir;
       float d=distance(target,position);
-      if((interior(position)&&floor(position.y)>roof)||(walk>.5&&d<.75)){
+      if((interior(position)&&floor(position.y)>roof)||(walk>.5&&d<.75)||(reflectPass>.5&&position.y<tide)){
         gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;
       }
-      vec4 v=viewMatrix*vec4(position+ray*.78,1.);
+      vec4 v=viewMatrix*vec4(position+ray*(bulb.y/max(abs(ray.x),max(abs(ray.y),abs(ray.z)))),1.);
       gl_Position=projectionMatrix*v;
       float width=px*(walk>.5?1./max(1.,-v.z):1.);
-      gl_PointSize=clamp(6.35*width,2.,218.);
-      fade=clamp(width*.81,0.,1.)*(walk>.5?1.-smoothstep(88.,224.,d):1.);
-      tint=cool;
+      gl_PointSize=clamp((4.25+2.8*bulb.y)*width,1.7,188.);
+      fade=bulb.z*clamp(width*.78,0.,1.)*(walk>.5?smoothstep(1.,5.5,d)*(1.-smoothstep(135.,302.,d)):1.);
+      tint=bulb.x;
     }`,
     fragmentShader:`
     varying float tint;
@@ -464,7 +488,7 @@ async function makeRenderer(canvas,cells){
     void main(){
       float d=length(gl_PointCoord-.5)*2.;
       if(d>=1.)discard;
-      float glimmer=exp(-5.9*d*d)*.123+exp(-36.*d*d)*.21+exp(-231.*d*d)*.27;
+      float glimmer=exp(-6.*d*d)*.086+exp(-36.*d*d)*.154+exp(-231.*d*d)*.252;
       vec3 c=mix(vec3(1.,.535,.15),vec3(.54,.84,.98),tint);
       gl_FragColor=vec4(c,glimmer*night*fade);
     }`}))
@@ -509,6 +533,7 @@ async function makeRenderer(canvas,cells){
   sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky)
   const target=unis.target.value,dir=unis.dir.value
   const reflectedView=new THREE.PerspectiveCamera()
+  const reflectedPlan=new THREE.OrthographicCamera()
   let reflectedImage=null
   function waterLevel(s,eye){
     if(s.tilt>.81)return 0
@@ -525,30 +550,55 @@ async function makeRenderer(canvas,cells){
     for(const [h,m] of scored)if(m>best){best=m;level=h}
     return level?level+.9375:0
   }
+  // 鸟瞰时优先选择画面内面积最大的水面。远处和室内剖面跳过倒影。
+  function planLevel(){
+    const span=unis.size.value
+    if(span>=245||dir.y>.966||unis.roof.value<255)return 0
+    const score=new Map(),a=Math.hypot(dir.x,dir.z),rn=dir.z/a,re=-dir.x/a
+    const rise=ortho.top,half=span*.5
+    for(let i=0;i<shore.length;i++){
+      if(!shore[i]||waterCount[i]<2)continue
+      const dx=(i%128)*8+4-target.x,dz=(i>>7)*8+4-target.z
+      if(Math.abs(dx*rn+dz*re)>half+4)continue
+      if(Math.abs((shore[i]+.9375-target.y)*a+(dx*re-dz*rn)*dir.y)>rise+4)continue
+      score.set(shore[i],(score.get(shore[i])||0)+waterCount[i])
+    }
+    let best=Math.max(14,span*rise*.012),level=0
+    for(const [k,n] of score)if(n>best){best=n;level=k}
+    return level?level+.9375:0
+  }
   function drawReflection(s,w,h,dpr){
-    const eye=skyUniforms.look.value
-    const level=waterLevel(s,eye)
+    const eye=skyUniforms.look.value,up=skyUniforms.up.value
+    const level=s?waterLevel(s,eye):planLevel()
     if(!level)return
-    const size=Math.min(.64*dpr,1350/w,950/h)
+    const size=Math.min((s ? .66 : .57)*dpr,1270/w,895/h)
     const rw=Math.max(1,Math.round(w*size)),rh=Math.max(1,Math.round(h*size))
     if(!reflectedImage)reflectedImage=new THREE.WebGLRenderTarget(rw,rh,{generateMipmaps:false})
     else if(reflectedImage.width!==rw||reflectedImage.height!==rh)reflectedImage.setSize(rw,rh)
-    const up=skyUniforms.up.value
-    const m=reflectedView
-    m.copy(walking)
-    m.position.y=2*level-s.y
-    eye.y*=-1;up.x*=-1;up.z*=-1
-    m.lookAt(m.position.x+eye.x,m.position.y+eye.y,m.position.z+eye.z)
+    const m=s?reflectedView:reflectedPlan
+    const oldY=target.y
+    m.copy(s?walking:ortho)
+    m.position.y=2*level-m.position.y
+    target.y=2*level-oldY
+    if(s){
+      eye.y*=-1;up.x*=-1;up.z*=-1
+      m.lookAt(m.position.x+eye.x,m.position.y+eye.y,m.position.z+eye.z)
+    }else{
+      dir.y*=-1
+      m.lookAt(target)
+    }
     m.updateMatrixWorld()
     unis.mirrorMatrix.value.multiplyMatrices(m.projectionMatrix,m.matrixWorldInverse)
     unis.tide.value=level;unis.reflectPass.value=1
-    target.copy(m.position)
     renderer.setRenderTarget(reflectedImage)
-    renderer.render(scene,m)
-    renderer.setRenderTarget(null)
-    unis.reflectPass.value=0;unis.mirrorMap.value=reflectedImage.texture
-    target.copy(walking.position)
-    eye.y*=-1;up.x*=-1;up.z*=-1
+    try{renderer.render(scene,m)}
+    finally{
+      renderer.setRenderTarget(null)
+      unis.reflectPass.value=0;unis.mirrorMap.value=reflectedImage.texture
+      target.y=oldY
+      if(s){eye.y*=-1;up.x*=-1;up.z*=-1}
+      else dir.y*=-1
+    }
   }
   let oldW=0,oldH=0
   return {height,draw(view,w,h,dpr){
@@ -591,7 +641,7 @@ async function makeRenderer(canvas,cells){
     }
     camera.updateMatrixWorld();camera.updateProjectionMatrix()
     unis.tide.value=0;unis.mirrorMap.value=null
-    if(street)drawReflection(street,w,h,dpr)
+    if(!dig)drawReflection(street,w,h,dpr)
     renderer.render(scene,camera)
   }}
 }
