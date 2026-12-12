@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),main=document.querySelector('main'),stage=$('stage')
 const symbols={
+ mine:'M3 21 10 7l3-4 8 18h-5v-5a4 4 0 0 0-8 0v5zM6 7l2-3 1 2M2 21h20',
  walk:'M13 5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM6 13l1-4 5-2 4 5h3M12 8l-2 6 5 3 1 5M10 14l-2 5-4 3',
  moon:'M21 13a9 9 0 1 1-10-10A7 7 0 0 0 21 13Z',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M19 19l-1.4-1.4M5 19l1.4-1.4M19 5l-1.4 1.4',
@@ -37,22 +38,28 @@ for(const root of [document,...Array.from(document.querySelectorAll('template'),
 const mobile=()=>innerWidth<=760||(innerWidth<=1080&&innerHeight<=550)
 const all=DATA.pins,people=DATA.people,pinMap=new Map(all.map(p=>[p.name,p]))
 const find=n=>pinMap.get(n)
-const theme={'街巷':['walk',''],'庭院':['house',''],'温泉':['spa','red'],'渡船':['boat','sea'],'街边小铺':['shop',''],'车站':['train','red'],'神社':['torii','red'],'山间小社':['torii','red'],'集市':['shop',''],'农田':['grain','gold'],'海湾':['boat','sea'],'海岬':['tower','red'],'外岛':['tree',''],'湖泊':['sea','sea'],'河流':['sea','sea'],'铁道':['train','red'],'商铺':['shop',''],'住宅':['house','']}
+const theme={'矿井':['mine','gold'],'街巷':['walk',''],'庭院':['house',''],'温泉':['spa','red'],'渡船':['boat','sea'],'街边小铺':['shop',''],'车站':['train','red'],'神社':['torii','red'],'山间小社':['torii','red'],'集市':['shop',''],'农田':['grain','gold'],'海湾':['boat','sea'],'海岬':['tower','red'],'外岛':['tree',''],'湖泊':['sea','sea'],'河流':['sea','sea'],'铁道':['train','red'],'商铺':['shop',''],'住宅':['house','']}
 const scenic=[
  ['全镇鸟瞰','河口半岛与两岸','first',[500,84,534,565,.43,.79]],
  ['买买镇站','木站房与站前广场','station',[500,78,509,75,.51,.64]],
  ['商店街','食堂、钱庄与工坊','village',[499,78,576,134,.49,.75]],
+ ['茶庭石阶','沿石灯上坡去白砂院','steps',[465,79,598,72,.93,.61]],
+ ['潮见桥','朱栏木桥与两岸的埠头','bridges',[555,70,600,122,.54,.74]],
+ ['染布巷','蓝染长院南墙下的晒布架','looms',[501,74,681,79,2.47,.69]],
+ ['西岭矿井','过铁桥上山，井下有两层采场','mine',[239,91,520,65,1.17,.51]],
  ['舟屋湾','鱼市、船坞和渡轮','pier',[641,69,586,145,1.05,.78]],
  ['山吹温泉','内汤与露天风吕','spa',[581,91,430,104,.58,.95]],
- ['听雨庭','水庭、朱桥和茶室','court',[409,76,575,57,.88,1.15]],
+ ['听雨庭','水庭、朱桥和茶室','court',[404,84,575,57,.88,1.15]],
  ['邮局','两枚海螺的分信格','post',[444,79,518,40,.35,.55]],
  ['夏日号','西站台的单节客车','local',[465,77,494,45,.57,.5]],
  ['风铃坂','通往山脚的石阶','wind',[530,82,477,54,.69,.68]],
- ['山脚梯田','六层公共农田','fields',[430,96,384,183,.51,.65]],
+ ['山脚梯田','六层公共农田','fields',[426,95,378,201,.48,.68]],
+ ['稻穗坂','穿过田埂的折返石阶','rice',[422,94,384,112,.71,.64]],
  ['山脚水磨','水槽、木轮与磨坊','mill',[474,86,421,45,1.15,.62]],
  ['卷卷神社','鸟居参道与绘马架','shrine',[535,127,356,102,-.48,.56]],
- ['白砂院','枯山水与东侧茶楼','zen',[457,77,577,58,-1.14,.96]],
+ ['白砂院','枯山水与东侧茶楼','zen',[450,86,577,58,-1.14,.96]],
  ['蓝染长院','临街染坊与晒布院','dye',[511,74,655,78,3.28,.85]],
+ ['坡窑','沿南坡建起的陶窑','kiln',[459,76,641,55,.47,.60]],
  ['晴海帆船','两片帆上的红日','sail',[666,74,555,53,1.18,.48]],
  ['潮见丸','可登船的双层渡轮','ship',[662,71,588,73,1.29,.57]],
  ['买买钱庄','四面钟楼','bank',[465,83,516,60,.49,.66]],
@@ -60,7 +67,7 @@ const scenic=[
  ['等鱼亭','三张钓凳与河堤小径','landing',[331,70,550,58,.98,.68]],
  ['入海川铁桥','单线铁路与河谷','river',[306,72,494,120,-.25,.58]],
  ['隘口湖','西岸山间湖泊','lake',[145,90,297,238,.5,.68]],
- ['双瀑','湖岸的两道山泉','falls',[147,97,245,86,.21,.49]],
+ ['双瀑','湖岸的两道山泉','falls',[147,101,232,108,.4,.56]],
  ['结绳礁','灯塔以南的两座海礁','reef',[586,71,777,79,.35,.52]],
  ['外海松岛','海上小社','isle',[827,90,764,240,-.4,.6]]
 ]
@@ -89,6 +96,17 @@ function lighting(night){
   update()
 }
 $('time').onclick=()=>lighting(!view.night)
+function paintMine(c,x0,z0,scale){
+  c.save()
+  for(const border of [true,false])for(const [x,z,y,run] of DATA.mine.runs){
+    const left=x0+x*scale,top=z0+z*scale
+    if(left>c.canvas.width+9||left+run*scale< -9||top< -9||top>c.canvas.height+9)continue
+    c.fillStyle=border?'#4d6971':y>=64?'#e0c795':y>=52?'#c3c7b9':'#9ab6cb'
+    const pad=border?scale*1.38:0
+    c.fillRect(left-pad,top-pad,run*scale+pad*2+.65,scale+pad*2+.65)
+  }
+  c.restore()
+}
 // 机位按脚下的格子定位。方位角从正北算起，向西为正。最后两项为仰角和视场角。
 const stroll=(()=>{
   const spots=[
@@ -96,17 +114,17 @@ const stroll=(()=>{
     ['夏日号车厢','夏日号',473,75,494,1.57,.01,72],
     ['团子摊','站前广场',484,74,532,.34,.14,72],
     ['邮局分信格','邮局',443,74,518,0,-.04,62],
-    ['商店街','商店街',500,74,548,3.14,.18,71],
+    ['商店街','商店街',500,74,540,3.14,.14,77],
     ['食堂门口','海风食堂',499,73,564,1.33,.22,72],
     ['海风食堂','海风食堂',489,73,561,1.26,-.06,77],
     ['灯下书房','灯下书房',513,70,615,-1.61,-.02,73],
-    ['听雨庭朱桥','听雨庭',419,73,579,1.32,.045,76],
-    ['白砂院','白砂院',455,75,573,-2.64,-.08,76],
+    ['听雨庭朱桥','听雨庭',414,81,579,1.32,.045,76],
+    ['白砂院','白砂院',448,84,573,-2.64,-.08,76],
     ['蓝染长院','蓝染长院',511,70,660,-1.1,.06,74],
     ['风铃坂','风铃坂',529,78,476,-.34,.38,79],
     ['山脚水磨','山脚水磨',490,85,424,1.18,.12,76],
     ['山脚梯田','山脚梯田',462,86,410,1.38,.12,71],
-    ['山中参道','卷卷神社',535,86,458,0,.48,77],
+    ['山中参道','卷卷神社',535,83,458,0,.40,77],
     ['卷卷神社','卷卷神社',535,122,375,0,.12,74],
     ['山吹温泉','山吹温泉',569,86,453,0,.23,75],
     ['榻榻米客房','山吹温泉',565,91,416,.05,-.105,79],
@@ -117,7 +135,7 @@ const stroll=(()=>{
     ['晴海帆船','晴海帆船',656,67,563,-1.08,.47,80],
     ['舟屋湾','舟屋湾',655,67,563,3.14,.044,68],
     ['渡轮栈桥','潮见丸',650,67,593,-1.41,.18,73],
-    ['潮见灯塔','潮见灯塔',613,75,710,-1.59,.52,72],
+    ['潮见灯塔','潮见灯塔',613,74,710,-1.59,.52,72],
     ['望海台','望海台',659,75,710,-1.83,.11,69],
     ['结绳礁','结绳礁',586,64,733,3.14,.17,68],
     ['穿潮岩','穿潮岩',795,69,716,.83,.05,72],
@@ -126,8 +144,24 @@ const stroll=(()=>{
     ['车站道口','风铃坂',525,73,504,0,.285,74],
     ['入海川铁桥','入海川铁桥',306,73,495,1.55,.12,73],
     ['道具铺阁楼','道具铺',534,79,518,-.47,-.06,79],
-    ['听雨茶室','听雨庭',406,73,565,1.2,-.055,77],
-    ['灯塔回廊','潮见灯塔',637,98,707,.23,-.164,61]
+    ['听雨茶室','听雨庭',401,81,565,1.2,-.055,77],
+    ['灯塔回廊','潮见灯塔',637,98,707,.23,-.164,61],
+    ['茶庭石阶','茶庭石阶',487,72,599,1.49,.18,76],
+    ['茶庭门','茶庭石阶',427,83,586,0,.11,78],
+    ['稻穗坂','稻穗坂',419,88,399,0,.115,81],
+    ['潮见桥','潮见桥',543,70,589,-1.57,.165,75],
+    ['布屋桥','布屋桥',556,71,631,.055,.06,77],
+    ['洗布台','洗布台',545,66,653,.43,.137,81],
+    ['晒网台','晒网台',568,68,578,.41,.097,78],
+    ['染布巷','染布巷',486,70,680,-1.53,.10,78],
+    ['坡窑','坡窑',460,74,648,.2,.22,81],
+    ['西岭矿井','西岭矿井',245,88,521,1.59,.23,81],
+    ['井口石阶','西岭矿井',167,55,520,-1.57,.52,77],
+    ['北回廊','北回廊',191,69,487,1.57,.08,81],
+    ['上层采场','上层采场',157,55,521,1.45,.135,80],
+    ['下层采场','下层采场',148,42,560,3.12,.12,82],
+    ['赤石支巷','下层采场',180,42,571,.61,.07,78],
+    ['稻穗坂顶','稻穗坂',427,109,333,3.10,-.158,76]
   ]
   const menu=$('stops'),stick=$('joystick'),thumb=stick.querySelector('span')
   const size=1024*1024,byCell=new Map(),keys=new Set()
@@ -176,6 +210,7 @@ const stroll=(()=>{
     const tag=p.name
     const site=DATA.buildings.find(b=>b[0]===tag),shop=DATA.stores.find(b=>b[0]===tag)
     const named=spots.find(s=>s[0]===tag)
+    if(!a&&p.kind==='矿井')return named||spots.find(s=>s[0]==='西岭矿井')
     if(!a&&interior){
       if(tag==='买买镇站')return ['候车室',tag,500,75,512,0,0,79]
       if(tag==='山吹温泉')return spots.find(s=>s[0]==='内汤')
@@ -184,7 +219,7 @@ const stroll=(()=>{
       if(tag==='邮局')return spots.find(s=>s[0]==='邮局分信格')
       if(tag==='山脚水磨')return ['磨坊',tag,471,83,423,.15,-.12,79]
       if(tag==='蓝染长院')return ['织布间',tag,506,70,665,1.58,-.09,77]
-      if(tag==='白砂院')return ['白砂茶室',tag,457,75,568,1.42,-.06,77]
+      if(tag==='白砂院')return ['白砂茶室',tag,450,84,568,1.42,-.06,77]
     }
     if(a?.name==='卷卷卷')return [a.name,tag,555,123,368,0,.14,76]
     if(!a&&!interior){
@@ -194,10 +229,10 @@ const stroll=(()=>{
       if(tag==='赶海小屋')return [tag,tag,606,67,576,0,.37,81]
       if(tag==='团子屋')return [tag,tag,495,73,574,1.68,.24,80]
       if(tag==='饭团铺')return [tag,tag,594,67,632,-1.57,.18,82]
-      if(tag==='棉布铺')return [tag,tag,573,72,530,0,.17,82]
-      if(tag==='玩具铺')return [tag,tag,382,71,570,1.57,.13,79]
+      if(tag==='棉布铺')return [tag,tag,501,70,680,3.14,.10,82]
+      if(tag==='玩具铺')return [tag,tag,381,71,576,1.57,.13,79]
       if(tag==='湾口鱼市')return [tag,tag,604,67,588,0,.12,79]
-      if(tag==='茶叶行')return [tag,tag,446,74,534,3.14,.05,72]
+      if(tag==='茶叶行')return [tag,tag,449,74,534,3.14,.05,72]
       if(tag==='入海川')return spots.find(s=>s[1]==='等鱼亭')
       if(tag==='湖心鸟居'||tag==='双瀑')return spots.find(s=>s[1]==='隘口湖')
       if(tag==='外海松岛')return spots.find(s=>s[0]==='望海台')
@@ -229,7 +264,14 @@ const stroll=(()=>{
     if(p.kind==='山间小社')return [tag,tag,p.x,p.y,p.z+6,0,.32,83]
     return [tag,tag,p.x,p.y,p.z+7,0,.1,72]
   }
-  const eye=cell=>(cell&255)+1.62+((cell>>8&16)?1/16:0)-(cell>>8&15)/16
+  function eye(cell,x,z){
+    const flag=cell>>8
+    const base=(cell&255)+1.62+(flag&16?1/16:0)
+    if(!(flag&32))return base-(flag&15)/16
+    const dx=x-Math.floor(x),dz=z-Math.floor(z)
+    const up=[1-dz,dx,dz,1-dx][flag&3]
+    return base-(up<.5?.5:0)
+  }
   function refreshPlace(){
     const s=view.street
     $('placeTitle').textContent=s.title
@@ -270,7 +312,7 @@ const stroll=(()=>{
     release();collapse();$('alert').hidden=true
     town=find(place)||p;who=a
     view.cut=null
-    view.street={x,y:eye(cell),z,cell,az,tilt,fov,title,route}
+    view.street={x,y:eye(cell,x,z),z,cell,az,tilt,fov,title,route}
     cursor=spots.findIndex(s=>s[0]===title)
     $('atlas').classList.add('walking')
     $('street').classList.add('sel');$('three').classList.remove('sel')
@@ -303,6 +345,9 @@ const stroll=(()=>{
       if(person)npc(person)
       else {select(p);routeKey=s.route;showCard()}
       return
+    }
+    if(underground(s)){
+      select(find('西岭矿井'));openMine();return
     }
     removeCard();shift()
     setPose(s.x,s.y,s.z,78,s.az,.84)
@@ -367,7 +412,7 @@ const stroll=(()=>{
     const speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?8.45:4.55)*dt/Math.max(1,Math.hypot(dx,dz))
     const {sin,cos}=Math,a=s.az
     const moved=(dx||dz)&&stride((dx*cos(a)-dz*sin(a))*speed,(-dx*sin(a)-dz*cos(a))*speed)
-    const next=eye(s.cell)
+    const next=eye(s.cell,s.x,s.z)
     const diff=next-s.y
     s.y+=Math.abs(diff)<.002?diff:diff*Math.min(1,dt*16.5)
     if(s.cell&32768)s.y=Math.min(s.y,next+.13)
@@ -452,6 +497,8 @@ const stroll=(()=>{
     ctx.lineWidth=5;ctx.strokeStyle='#fffcee';ctx.stroke()
     ctx.restore()
   }
+  const underground=s=>s.x>=99&&s.x<240&&s.z>456&&s.z<596&&(s.cell&255)<92&&
+    DATA.mine.runs.some(([x,z,h,len])=>Math.floor(s.z)===z&&s.x>=x-1&&s.x<x+len+1&&Math.abs(h+1-(s.cell&255))<=2)
   function hud(){
     const s=view.street
     $('dial').style.transform='rotate('+s.az+'rad)'
@@ -462,8 +509,19 @@ const stroll=(()=>{
     if(!mini.naturalWidth)return
     ctx.fillStyle='#92b9c8';ctx.fillRect(0,0,300,300)
     const source=plane.naturalWidth?plane:mini,r=source.naturalWidth/1024
-    const span=s.route?82:160
-    ctx.drawImage(source,(s.x-span/2)*r,(s.z-span/2)*r,span*r,span*r,0,0,300,300)
+    const below=underground(s)
+    const span=below?90:s.route?82:160
+    if(below){
+      const unit=300/span
+      ctx.fillStyle='#192e39';ctx.fillRect(0,0,300,300)
+      paintMine(ctx,150-s.x*unit,150-s.z*unit,unit)
+      for(const p of all.filter(p=>p.kind==='矿井')){
+        const x=150+(p.x+.5-s.x)*unit,y=150+(p.z+.5-s.z)*unit
+        ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2)
+        ctx.fillStyle='#fbb661';ctx.fill()
+        ctx.strokeStyle='#222e34';ctx.lineWidth=3;ctx.stroke()
+      }
+    }else ctx.drawImage(source,(s.x-span/2)*r,(s.z-span/2)*r,span*r,span*r,0,0,300,300)
     if(s.route)routeGuide(ctx,s,300/span)
     ctx.save();ctx.translate(150,150);ctx.rotate(-s.az)
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-77,-108);ctx.lineTo(77,-108);ctx.closePath()
@@ -626,6 +684,7 @@ function collapse(){if(mobile())fold(true);$('layerMenu').hidden=true;$('layers'
 $('fold').onclick=()=>fold(true);$('showList').onclick=()=>fold(false)
 function removeCard(){
   if(location.hash&&!openingLink)history.replaceState(null,'',location.pathname+location.search)
+  if(inMine())setPose(239,91,520,128,1.17,.69)
   view.cut=null;update()
   activeNPC=null;selected=null;routeKey='';$('card').hidden=true
   sync();update(false)
@@ -646,16 +705,40 @@ function fullmap(){
 }
 const destination={'买买镇站':'站厅','商店街':'普尔','山脚梯田':'第4块田','卷卷神社':'神社','舟屋湾':'码头','潮见灯塔':'灯塔','入海川铁桥':'铁桥'}
 const routeChoices={
+ '西岭矿井':['西岭矿井','上层采场','北回廊','下层采场','西煤巷','北煤巷','回廊西巷','回廊支巷','赤石支巷','深井西端','深井南端','深井西南巷','深井东支巷'],
  '买买镇站':['站厅','站台','站前广场'],
+ '稻穗坂':['稻穗坂','稻穗坂顶'],
  '山脚梯田':['第1块田','第2块田','第3块田','第4块田','第5块田','第6块田'],
  '山吹温泉':['山吹温泉','足汤','内汤','露天风吕'],
  '蓝染长院':['蓝染长院','染屋东铺'],
  '潮见丸':['潮见丸','潮见丸上层']
 }
+const inMine=()=>view.cut?.[5]==='mine'
+function openMine(p=find('西岭矿井')){
+  homeView=worldView=false;routeKey='';activeNPC=null
+  selected=p;view.cut=[90,445,250,605,256,'mine']
+  showCard();mineView(p)
+}
+function mineView(p=find('西岭矿井')){
+  const all=p.name==='西岭矿井'
+  view.cut=[90,445,250,605,256,'mine']
+  const x=all?172:p.x,z=all?527:p.z,y=all?61:p.y+1
+  if(all){
+    setPose(x,y,z,mode==='2d'?168:187,mode==='2d'?0:.46,.87)
+    const pts=[[99,54,515],[190,68,460],[243,87,519],[147,41,596],[104,41,571],[194,41,570],[131,54,486]].map(v=>project(...v))
+    const ax=pts.map(q=>q[0]),az=pts.map(q=>q[1])
+    const [mx,mz]=[(Math.max(...ax)+Math.min(...ax))/2,(Math.max(...az)+Math.min(...az))/2]
+    const [cx,cy,zoom]=routeFrame((Math.max(...ax)-Math.min(...ax))/view.scale+9,(Math.max(...az)-Math.min(...az))/view.scale+10)
+    const focus=groundPoint(mx+(w/2-cx)*view.scale/zoom,mz+(h/2-cy)*view.scale/zoom)
+    Object.assign(view,{x:focus[0],z:focus[1],scale:zoom})
+    update()
+  }else setPose(x,y,z,mobile()?76:79,.52,1.03,mobile()?71:28)
+}
 function routeFor(p){return destination[p.name]||people.find(q=>q.store===p.name)?.name||p.name}
 function showCard(){
   const p=selected,a=activeNPC,q=a||p
   let text=a?a.role+'，在'+a.store+'内，面朝'+cn[a.face]+'。':p.desc
+  if(inMine()&&!routeKey&&p.name==='西岭矿井')text='从东侧井口下到上层采场。沿南侧石阶去水潭，或走北回廊返回井口。'
   const key=a?a.name:routeFor(p)
   const end=routeKey&&DATA.routes[routeKey]?.at(-1)
   const locationText=end?meters(...end):loc(q)
@@ -675,7 +758,7 @@ function showCard(){
     showCard()
   })
   if(mode==='3d'){
-    act('走到这里',()=>stroll.enter(p,a))
+    act(inMine()&&!routeKey&&p.name==='西岭矿井'?'走进井口':'走到这里',()=>stroll.enter(p,a))
     if(routeKey&&DATA.routes[routeKey].length>2)act('沿线步行',()=>stroll.follow(p,a,routeKey))
   }
   if(routeKey&&!a&&routeChoices[p.name]){
@@ -691,6 +774,14 @@ function showCard(){
       else{view.cut=inside(p);view.pitch=1.29;update()}
       showCard()
   })
+  if(p.kind==='矿井'&&!routeKey){
+    if(inMine()){
+      act('回井口',()=>select(find('西岭矿井')))
+      if(p.name!=='西岭矿井')act('全部矿道',()=>openMine())
+      else if(mode==='3d')act('到井底',()=>stroll.enter(find('下层采场')))
+    }else act('看井下',()=>openMine(p))
+  }
+  if(p.name==='稻穗坂'&&!routeKey&&mode==='3d')act('从坂顶俯瞰',()=>stroll.enter(p,null,stroll.spots.find(s=>s[0]==='稻穗坂顶')))
   if(p.name==='山吹温泉'&&!routeKey&&mode==='3d')act('露天风吕',()=>{view.cut=null;setPose(601,87,432,54,.93,.91,45);showCard()})
   if(p.name==='舟屋湾'&&!routeKey)act('登上潮见丸',()=>select(find('潮见丸')))
   if(p.name==='商店街'&&!routeKey&&mode==='3d')act('近看街道',()=>setPose(501,78,574,80,-.34,.62,32))
@@ -706,7 +797,7 @@ function showCard(){
 }
 function inside(p){
  const bounds={
-  '邮局':[438,512,450,524,76],'夏日号':[452,492,478,496,76],'山脚水磨':[464,413,477,427,85],'山吹温泉':[548,402,615,456,87],'白砂院':[440,558,476,593,76],'听雨庭':[392,557,427,592,74],'蓝染长院':[485,640,538,671,71],
+  '邮局':[438,512,450,524,76],'夏日号':[452,492,478,496,76],'山脚水磨':[464,413,477,427,85],'山吹温泉':[548,402,615,456,87],'白砂院':[433,558,469,593,85],'听雨庭':[387,557,422,592,82],'蓝染长院':[485,640,538,671,71],
   '买买镇站':[480,493,520,520,76],'潮见丸':[659,567,673,606,68],'卷卷神社':[503,321,567,385,124],
   '湾口鱼市':[589,576,619,588,68],'海上候船亭':[626,588,648,598,68]
  }
@@ -718,6 +809,7 @@ function inside(p){
 }
 function closeup(p,a){
   view.cut=null
+  if(p.kind==='矿井'&&p.name!=='西岭矿井'){mineView(p);return}
   const pose=landmarks.get(p.name)?.[3]||[p.x,p.y+3,p.z,p.focus,.39,.65]
   const [x,y,z,span,angle,pitch]=pose
   const f=DATA.buildings.find(b=>b[0]===p.name)?.[5]||DATA.stores.find(b=>b[0]===p.name)?.[4]
@@ -788,7 +880,9 @@ function switchMode(m){
     else if(failed3D)return
   }else if(m==='3d')$('load').hidden=true
   if(m===mode)return
-  mode=m;view.cut=null;collapse()
+  const keepMine=inMine()&&selected?.kind==='矿井'
+  mode=m;if(!keepMine)view.cut=null
+  collapse()
   $('time').hidden=m==='2d';lighting(view.night)
   $('space').hidden=m!=='3d';$('plane').hidden=m==='3d'
   $('flat').classList.toggle('sel',m==='2d');$('three').classList.toggle('sel',m!=='2d')
@@ -797,6 +891,7 @@ function switchMode(m){
   if(worldView)fullmap()
   else if(homeView){if(m==='2d')fullmap();else home()}
   else if(routeKey)fitRoute(routeKey)
+  else if(keepMine){openMine(selected);return}
   else if(selected)closeup(selected,activeNPC)
   else {if(m==='3d'){view.pitch=.79;view.angle=.43}update()}
   if(selected)showCard()
@@ -826,12 +921,63 @@ const labels=all.map(p=>{
   $('pins').append(el)
   return {p,el}
 })
+function minePins(){
+  const box=stage.getBoundingClientRect(),c=$('routes').getContext('2d')
+  const rects=[...$('atlas').querySelectorAll('.tools,#north,.zoom,#mini,#card,.status,#hint')].filter(e=>e.offsetWidth).map(e=>{
+    const r=e.getBoundingClientRect()
+    return [r.left-box.left,r.top-box.top,r.right-box.left,r.bottom-box.top]
+  })
+  const nodes=[]
+  for(const {p,el} of labels){
+    el.hidden=true
+    if(p.kind!=='矿井'||!$('labels').checked)continue
+    const [x,y]=project(p.x+.5,p.y+1,p.z+.5)
+    if(x>6&&x<w-6&&y>6&&y<h-6)nodes.push({p,el,x,y})
+  }
+  if(!nodes.length)return
+  const compact=w<560||h<470
+  c.save();c.setTransform(dpr,0,0,dpr,0,0)
+  for(const {p,el,x,y} of nodes){
+    el.hidden=false
+    el.classList.add('underground')
+    el.classList.toggle('compact',compact)
+    el.classList.toggle('on',p===selected)
+    const a=el.offsetWidth/2,b=el.offsetHeight/2
+    // 给每个洞口留出空间，让指示线落在矿道上，避开相邻地名和操作按钮。
+    const up=p.name!=='下层采场'
+    const side=p.name==='上层采场'?-1:p.name==='北回廊'?1:0
+    let best=Infinity,pick
+    for(let i=-5;i<=5;i++)for(let j=-4;j<=4;j++){
+      const u=Math.round(clamp(x+i*15,a+7,w-a-7)),v=Math.round(clamp(y+j*16,b+7,h-b-7))
+      if(rects.some(([l,t,r,d])=>u+a+6>l&&u-a-6<r&&v+b+6>t&&v-b-6<d))continue
+      if(nodes.some(q=>Math.abs(u-q.x)<a+6&&Math.abs(v-q.y)<b+7))continue
+      const gap=Math.hypot(u-x,v-y),dy=(up?-1:1)*(v-y)
+      const score=gap+.9*Math.abs(dy-(compact?31:43))+.35*Math.abs(u-x-side*34)
+      if(score<best){pick=[u,v];best=score}
+    }
+    if(!pick){el.hidden=true;continue}
+    const [u,v]=pick
+    rects.push([u-a,v-b,u+a,v+b])
+    const line=()=>{c.beginPath();c.moveTo(u,v);c.lineTo(x,y);c.stroke()}
+    c.lineWidth=3.6;c.strokeStyle='#0d2735aa';line()
+    c.lineWidth=1.55;c.strokeStyle='#fffaeb';line()
+    c.beginPath();c.arc(x,y,3.5,0,Math.PI*2)
+    c.fillStyle='#ef9651';c.fill();c.stroke()
+    el.style.transform='translate('+u+'px,'+v+'px) translate(-50%,-50%)'
+  }
+  c.restore()
+}
 function placeLabels(){
+  if(inMine())return minePins()
   const taken=[]
   const hand=Boolean(selected)
   const order=labels.slice().sort((a,b)=>Number(b.p===selected)-Number(a.p===selected))
   for(const {p,el} of order){
     const focus=p===selected,small=p.kind==='山间小社'
+    if(p.kind==='矿井'){
+      el.classList.remove('underground','compact')
+      if(p.name!=='西岭矿井'){el.hidden=true;continue}
+    }
     const display=focus||(!routeKey&&((small&&$('shrines').checked)||(!small&&$('labels').checked&&
       ((p.major&&(!hand||w/view.scale>150)) || (w/view.scale<=187&&['街边小铺','商铺','庭院','渡船'].includes(p.kind)&&!hand)||p.kind==='铁道'&&view.scale>1.12&&!hand))))
     if(!display||view.cut||routeKey){el.hidden=true;continue}
@@ -855,18 +1001,56 @@ function paintLines(){
  function dot(p,color,r=5){
    ctx.beginPath();ctx.arc(...p,r,0,Math.PI*2);ctx.fillStyle=color;ctx.strokeStyle='#fffef5';ctx.lineWidth=2.5;ctx.fill();ctx.stroke()
  }
- if($('area').checked){
+ if($('area').checked&&!inMine()){
    const [a,b,c,d]=DATA.aabb
    const path=[[a,b],[c+1,b],[c+1,d+1],[a,d+1],[a,b]].map(([x,z])=>project(x,67,z))
    line(path,'#213e35b3',4.7);line(path,'#ffec99',2.6,[10,6])
  }
- if($('roadLayer').checked){
+ if($('roadLayer').checked&&!inMine()){
    for(const [name,kind,pts] of DATA.paths){
      if(kind==='foot')continue
      const xy=pts.map(([x,z,y])=>project(x+.5,y+1,z+.5))
      line(xy,'#3d473aa8',4.6);line(xy,kind==='rail'?'#fff':'#ffdf8b',2.9,kind==='rail'?[5,4]:[])
    }
    for(const [a,b] of [[274,336],[480,520]])line([project(a,74,494),project(b,74,494)],'#fff',3,[5,4])
+ }
+ if($('stairLayer').checked&&(!view.cut||inMine())){
+   const underground=!!inMine(),marks=[]
+   const sx=Math.sin(view.angle),sz=Math.cos(view.angle),sy=Math.tan(view.pitch)
+   // 估算视线经过的屋顶和山体，跳过一格宽的灯笼杆。平面图与井下剖面另行显示。
+   function visible(x,y,z){
+     if(underground||mode==='2d'||!renderer)return true
+     let wall=0
+     for(let r=1;r<55&&r*sy<45;r+=.8){
+       const top=elev(x+r*sx,z+r*sz,true)
+       if(top>y+sy*r+.6){if(++wall>=3)return false}
+       else wall=0
+     }
+     return true
+   }
+   for(const [x,y,z,dx,dz,n,below] of DATA.treads){
+     if(!!below!==underground)continue
+     const center=project(x+.5,y,z+.5)
+     const m=(n+1)*view.scale
+     if(center[0]<-m||center[0]>w+m||center[1]<-m||center[1]>h+m)continue
+     const pt=(u,v)=>project(x+.5+u*dz+v*dx,y+.16+v,z+.5-u*dx+v*dz)
+     let first=-1
+     for(let i=0;i<=n;i++){
+       if(i<n&&visible(x+dz*i,y,z-dx*i)){
+         if(first<0)first=i
+       }else if(first>=0){
+         marks.push([pt(first-.46,0),pt(i-.54,0)])
+         if(view.scale>=8)marks.push([pt(first-.46,-.39),pt(i-.54,-.39)])
+         first=-1
+       }
+     }
+   }
+   // 沿真实踏面横向画线。缩远时同一梯段的线自然相接，放大后可看见每一阶。
+   for(const [color,thick] of [['#50250bea',4.8],['#fff6ce',3.5],['#e66518',2.15]]){
+     ctx.beginPath()
+     for(const [[a,b],[u,v]] of marks){ctx.moveTo(a,b);ctx.lineTo(u,v)}
+     ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
+   }
  }
  if(view.cut&&selected){
     for(const p of people.filter(v=>v.store===selected.name)){
@@ -905,7 +1089,10 @@ function draw(dirty=true){
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
     let [x,v]=project(0,0,0)
     ctx.imageSmoothingEnabled=view.scale<=1.5
-    ctx.drawImage(plane,x,v,1024*view.scale,1024*view.scale)
+    if(inMine()){
+      ctx.fillStyle='#1c333b';ctx.fillRect(0,0,w,h)
+      paintMine(ctx,x,v,view.scale)
+    }else ctx.drawImage(plane,x,v,1024*view.scale,1024*view.scale)
   }
   if(view.street){stroll.hud();return}
   $('dial').style.transform='rotate('+(mode==='2d'?0:view.angle)+'rad)'
@@ -917,7 +1104,7 @@ function draw(dirty=true){
 function coord(u,v){
  if(view.street)return
  let [x,z]=groundPoint(u,v)
- if(mode==='3d'){
+ if(mode==='3d'&&!inMine()){
    for(let i=0;i<4;i++)[x,z]=groundPoint(u,v,elev(x,z)+1)
  }
  x=Math.floor(x);z=Math.floor(z)
@@ -935,6 +1122,7 @@ function resize(){
   if(homeView){if(mode==='3d')setPose(...scenic[0][3]);else setPose(494,72,521,509,0,1.56)}
   else if(worldView)setPose(511.5,86,511.5,mode==='2d'?1080:Math.max(1430,1060*w/h),.29,.79)
   else if(routeKey)fitRoute(routeKey)
+  else if(inMine()&&selected)mineView(selected)
   else update()
 }
 function shift(){homeView=worldView=false;sync()}
@@ -964,7 +1152,7 @@ $('north').onclick=()=>{if(view.street){view.street.az=view.street.tilt=0;update
 $('layers').onclick=()=>{
   $('layerMenu').hidden=!$('layerMenu').hidden;$('layers').classList.toggle('open',!$('layerMenu').hidden)
 }
-for(let n of ['area','labels','roadLayer','shrines'])$(n).onchange=()=>{
+for(let n of ['area','labels','roadLayer','stairLayer','shrines'])$(n).onchange=()=>{
   $('areaText').hidden=!$('area').checked;update(false)
 }
 $('mini').onclick=e=>{
@@ -1026,6 +1214,42 @@ document.addEventListener('keydown',e=>{
 })
 let wasMobile=mobile()
 window.addEventListener('resize',()=>{if(wasMobile!==mobile()){wasMobile=mobile();fold(wasMobile)}})
+function openSelection(params){
+  if(view.street)stroll.leave(false)
+  lighting(params.get('night')==='1')
+  const a=people.find(p=>p.name===params.get('npc')),p=find(params.get('place'))
+  if(a){listTab(true);npc(a)}
+  else if(p){select(p)}
+  if(params.get('view')==='street'){
+    const trip=(params.get('at')||'').split(',').map(Number)
+    const spot=stroll.spots.find(s=>s[0]===params.get('spot'))
+    let frame=spot
+    if(trip.length===6&&trip.every(Number.isFinite)){
+      const [x,y,z,az,tilt,fov]=trip
+      if(x>=0&&z>=0&&x<1024&&z<1024&&y>=32&&y<=220&&Number.isInteger(y)&&Math.abs(tilt)<=1.45&&fov>=32&&fov<=95){
+        frame=[spot?.[0]||p?.name||'站前广场',p?.name||spot?.[1]||'站前广场',x,y,z,az%(Math.PI*2),tilt,fov]
+      }
+    }
+    const target=p||find(a?.store)||find('站前广场')
+    const key=params.get('route')
+    const allowed=[routeFor(target),...(routeChoices[target.name]||[]),...people.filter(q=>q.store===target.name).map(q=>q.name)]
+    if(key&&allowed.includes(key)&&Array.isArray(DATA.routes[key])){
+      const guide=people.find(q=>q.name===key&&q.store===target.name)||a
+      if(frame)stroll.enter(target,guide,frame,key)
+      else stroll.follow(target,guide,key)
+    }else stroll.enter(target,a,frame)
+    return
+  }
+  if(!selected)return
+  if(params.get('inside')==='1'&&selected.kind==='矿井'){
+    openMine(selected)
+  }else if(params.get('inside')==='1'&&mode==='3d'&&inside(selected)){
+    routeKey='';closeup(selected,activeNPC)
+    view.cut=inside(selected);view.pitch=1.29;showCard();update()
+  }else if(p&&params.get('walk')==='1'&&DATA.routes[routeFor(p)]){
+    routeKey=routeChoices[p.name]?.includes(params.get('end'))?params.get('end'):routeFor(p);showCard()
+  }
+}
 // WebGL 模型按列压缩。图纸和高分辨率平面图独立加载。
 const entry = new URLSearchParams(location.hash.slice(1))
 let openingLink=true
@@ -1090,6 +1314,7 @@ function linkToSelection(){
     params.set('at',[s.x,s.cell&255,s.z,s.az,s.tilt,s.fov].map(v=>Number(v.toFixed(4))).join(','))
   }
   if(view.night)params.set('night','1')
+  if($('stairLayer').checked)params.set('stairs','1')
   if(view.cut)params.set('inside','1')
   if(!activeNPC&&routeKey&&!view.street){params.set('walk','1');params.set('end',routeKey)}
   const url=new URL(location.href)
@@ -1098,40 +1323,6 @@ function linkToSelection(){
   navigator.clipboard?.writeText(url.href).then(()=>flash('已复制'+(view.street?view.street.title:(activeNPC||selected).name)+'的链接'))
     .catch(()=>flash('可复制地址栏中的地点链接。'))
   if(!navigator.clipboard)flash('可复制地址栏中的地点链接。')
-}
-function openSelection(params){
-  if(view.street)stroll.leave(false)
-  lighting(params.get('night')==='1')
-  const a=people.find(p=>p.name===params.get('npc')),p=find(params.get('place'))
-  if(a){listTab(true);npc(a)}
-  else if(p){select(p)}
-  if(params.get('view')==='street'){
-    const trip=(params.get('at')||'').split(',').map(Number)
-    const spot=stroll.spots.find(s=>s[0]===params.get('spot'))
-    let frame=spot
-    if(trip.length===6&&trip.every(Number.isFinite)){
-      const [x,y,z,az,tilt,fov]=trip
-      if(x>=0&&z>=0&&x<1024&&z<1024&&y>=32&&y<=220&&Number.isInteger(y)&&Math.abs(tilt)<=1.45&&fov>=32&&fov<=95){
-        frame=[spot?.[0]||p?.name||'站前广场',p?.name||spot?.[1]||'站前广场',x,y,z,az%(Math.PI*2),tilt,fov]
-      }
-    }
-    const target=p||find(a?.store)||find('站前广场')
-    const key=params.get('route')
-    const allowed=[routeFor(target),...(routeChoices[target.name]||[]),...people.filter(q=>q.store===target.name).map(q=>q.name)]
-    if(key&&allowed.includes(key)&&Array.isArray(DATA.routes[key])){
-      const guide=people.find(q=>q.name===key&&q.store===target.name)||a
-      if(frame)stroll.enter(target,guide,frame,key)
-      else stroll.follow(target,guide,key)
-    }else stroll.enter(target,a,frame)
-    return
-  }
-  if(!selected)return
-  if(params.get('inside')==='1'&&mode==='3d'&&inside(selected)){
-    routeKey='';closeup(selected,activeNPC)
-    view.cut=inside(selected);view.pitch=1.29;showCard();update()
-  }else if(p&&params.get('walk')==='1'&&DATA.routes[routeFor(p)]){
-    routeKey=routeChoices[p.name]?.includes(params.get('end'))?params.get('end'):routeFor(p);showCard()
-  }
 }
 function streetMap(){
   if(plane.getAttribute('src'))return
@@ -1178,6 +1369,7 @@ async function start(){
     openingLink=true
     try{
       stroll.cancelPending()
+      $('stairLayer').checked=next.get('stairs')==='1'
       const nextMode=next.get('view')==='plan'?'2d':'3d'
       if(nextMode!==mode)switchMode(nextMode)
       if(next.get('place')||next.get('npc')||next.get('view')==='street')openSelection(next)

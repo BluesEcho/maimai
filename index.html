@@ -13,12 +13,12 @@
 <meta property="og:title" content="买买镇 | 河口半岛地图">
 <meta property="og:url" content="https://bluesecho.com/maimai/">
 <meta property="og:description" content="步行逛买买镇，切换昼夜，把喜欢的街景存成明信片。查看 1024 × 1024 格的 Minecraft 河口半岛、30 位 NPC 的步行路线和可下载的 WorldEdit 图纸。">
-<meta property="og:image" content="https://bluesecho.com/maimai/assets/town.jpg?v=f128e7194e3d">
+<meta property="og:image" content="https://bluesecho.com/maimai/assets/town.jpg?v=d777b4b9e40d">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="860">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="assets/town.jpg?v=f128e7194e3d" as="image">
-<link rel="stylesheet" href="assets/style.css?v=4e919193db43">
+<link rel="preload" href="assets/town.jpg?v=d777b4b9e40d" as="image">
+<link rel="stylesheet" href="assets/style.css?v=94f57d62b4e3">
 </head>
 <body>
 <header>
@@ -50,9 +50,9 @@
  </aside>
  <section id="atlas" aria-label="地图视窗">
    <div id="stage"><canvas id="space" aria-label="买买镇三维方块地图"></canvas><canvas id="plane" hidden aria-label="买买镇半岛平面地图"></canvas><canvas id="routes"></canvas><div id="pins"></div></div>
-   <div id="load"><img src="assets/town.jpg?v=f128e7194e3d" alt="买买镇河口半岛鸟瞰" fetchpriority="high">
+   <div id="load"><img src="assets/town.jpg?v=d777b4b9e40d" alt="买买镇河口半岛鸟瞰" fetchpriority="high">
    <div class="loadMessage"><span id="loadingText" role="status" aria-live="polite">正在打开买买镇…</span><progress id="progress" aria-label="三维地图加载进度" max="100" value="0"></progress></div></div>
-   <noscript><p class="noJS">三维地图需要启用 JavaScript。<a href="downloads/map.png?v=80d1434d8906">打开平面图</a></p></noscript>
+   <noscript><p class="noJS">三维地图需要启用 JavaScript。<a href="downloads/map.png?v=6f0299bcc358">打开平面图</a></p></noscript>
    <div class="float tools">
      <button id="showList" title="展开目录" aria-label="展开目录"><i data-i="menu"></i><span>目录</span></button>
      <button id="layers"><i data-i="layers"></i>图层</button>
@@ -72,6 +72,7 @@
    <div class="paper" id="layerMenu" hidden>
      <label><input id="labels" type="checkbox" checked>地点名称</label>
      <label><input id="roadLayer" type="checkbox">主路和铁道</label>
+     <label><input id="stairLayer" type="checkbox">沿路台阶</label>
      <label><input id="area" type="checkbox">镇区范围</label>
      <label><input id="shrines" type="checkbox">山间小社</label>
      <div id="areaText" hidden>含农田、神社、桥和码头的 440 × 440 格外框占全图 18.46%。</div>
@@ -93,38 +94,42 @@
 <template id="downloads">
  <p class="tip">按地图西北下角 X 0、Y 32、Z 0 粘贴，海面位于 Y 63。首次导入建议使用空白测试世界。</p>
  <div class="files">
-   <a href="downloads/maimai_1024.schem?v=fa274c6ab9c0" download="maimai_1024.schem"><i data-i="box"></i><div>整张半岛 <em>WorldEdit</em><small>1024 × 1024 格，高 184 格，建议分块导入</small></div><b>SCHEM</b></a>
-   <a href="downloads/maimai_64.zip?v=cb0f7f2d012c" download="maimai_64.zip"><i data-i="layers"></i><div>64 个分块<small>每块 128 × 128 格，内附粘贴坐标</small></div><b>ZIP</b></a>
-   <a href="downloads/maimai_gardens.zip?v=466074853266" download="maimai_gardens.zip"><i data-i="spa"></i><div>温泉和庭院<small>山吹温泉、听雨庭、白砂院和蓝染长院</small></div><b>ZIP</b></a>
-   <a href="downloads/map.png?v=80d1434d8906" download="半岛平面图.png"><i data-i="plan"></i><div>半岛平面图<small>正北朝上，每像素对应一格</small></div><b>PNG</b></a>
-   <a href="downloads/npc.csv?v=9048cc0ee7d1" download="NPC站位.csv"><i data-i="person"></i><div>NPC 站位<small>30 位角色的职业、建筑、坐标和朝向</small></div><b>CSV</b></a>
-   <a href="downloads/places.csv?v=b8dc7d7e9120" download="地点坐标.csv"><i data-i="pin"></i><div>地点坐标<small>车站、民居、商铺、神社和自然景观</small></div><b>CSV</b></a>
+   <a href="downloads/maimai_1024.schem?v=3da4ab133c28" download="maimai_1024.schem"><i data-i="box"></i><div>整张半岛 <em>WorldEdit</em><small>1024 × 1024 格，高 184 格，建议分块导入</small></div><b>SCHEM</b></a>
+   <a href="downloads/maimai_64.zip?v=6ad8bac82f24" download="maimai_64.zip"><i data-i="layers"></i><div>64 个分块<small>每块 128 × 128 格，内附粘贴坐标</small></div><b>ZIP</b></a>
+   <a href="downloads/maimai_gardens.zip?v=89d4985a96a8" download="maimai_gardens.zip"><i data-i="spa"></i><div>温泉和庭院<small>山吹温泉、听雨庭、白砂院和蓝染长院</small></div><b>ZIP</b></a>
+   <a href="downloads/maimai_mine.schem?v=2e51ec53f0a0" download="maimai_mine.schem"><i data-i="mine"></i><div>西岭矿井重置<small>含空气，会覆盖井下建筑和容器。请先备份</small></div><b>SCHEM</b></a>
+   <a href="downloads/map.png?v=6f0299bcc358" download="半岛平面图.png"><i data-i="plan"></i><div>半岛平面图<small>正北朝上，每像素对应一格</small></div><b>PNG</b></a>
+   <a href="downloads/npc.csv?v=d6446ae100c9" download="NPC站位.csv"><i data-i="person"></i><div>NPC 站位<small>30 位角色的职业、建筑、坐标和朝向</small></div><b>CSV</b></a>
+   <a href="downloads/places.csv?v=0c6f61831296" download="地点坐标.csv"><i data-i="pin"></i><div>地点坐标<small>车站、民居、商铺、神社和自然景观</small></div><b>CSV</b></a>
    <a href="downloads/maimai_station.litematic?v=2eda523470db" download="maimai_station.litematic"><i data-i="train"></i><div>买买镇站<small>车站单体投影，41 × 28 × 17 格</small></div><b>LITEMATIC</b></a>
  </div>
- <div class="endlinks"><a href="guide.html?v=630472007bef" target="_blank" rel="noopener">查看 WorldEdit 导入步骤</a><a href="downloads/height.png?v=05efdf23eb88" download="地表高度.png">下载地表高度图</a></div>
+ <div class="endlinks"><a href="guide.html?v=98d92b9e122b" target="_blank" rel="noopener">查看 WorldEdit 导入步骤</a><a href="downloads/height.png?v=f40fb6588774" download="地表高度.png">下载地表高度图</a></div>
 </template>
 <template id="info">
  <div class="prose">
  <h3>河流在镇西入海</h3>
  <p>买买镇靠东湾避风，西边的铁桥接到山脚。站前摆了四个摊位，向南是商店街，向北过平交道就能上山泡温泉。广场两边的长椅各留着一块年份牌。</p>
+ <p>从商店街上石阶，穿过竹门就到茶庭。往东过潮见桥是渔市，沿水往南能看到染布巷的布架。稻穗坂在水磨西边，沿着田埂能走到最上层。</p>
+ <p>过西边的铁桥，往南拐上山可以到西岭矿井。选中矿井，点“看井下”查看两层采场。走进矿道后，小地图会显示附近的岔路。</p>
  <p>主镇连同六层公共梯田、山顶神社、码头和铁路都在 X 250 至 689、Z 310 至 749 之间。即使把林地和水面空隙一起算入，外框也只占整张地图的 18.46%。</p>
  <h3>怎么查看</h3>
  <p>拖动旋转，按住 Shift 或右键拖动平移，滚轮缩放。触屏用单指旋转、双指平移或缩放。点击右上方的指北针可转回正北。</p>
+ <p>在“图层”里选“沿路台阶”，橙线会标出步行路线经过的楼梯。矿道内的台阶在“看井下”时显示。</p>
  <p>切到平面图可以逐格找坐标。目录保留 2021 年活动的 30 位 NPC，选中名字就能看从站前广场步行到店内的路线。图纸只包含建筑和地形，NPC 需要由服务器插件配置。</p>
  <p>点“夜景”可以切换昼夜。选中温泉、庭院或店铺后，点“看室内”可隐藏屋顶和上层。点击地点名旁的链接图标可分享这个位置。车站详图支持逐层查看和选取材料。</p>
  <h3>进镇走走</h3>
- <p>打开街景，拖动画面环顾四周。用 W、A、S、D 或方向键走动，手机上拖动左下角的圆盘。站在梯子上用 E 上楼、Q 下楼。按住 Shift 加快脚步，按 Esc 回到三维地图。</p>
+ <p>打开街景，拖动画面环顾四周。用 W、A、S、D 或方向键走动，手机上拖动左下角的圆盘。走上台阶时视点会随脚下升高。站在梯子上用 E 上楼、Q 下楼。按住 Shift 加快脚步，按 Esc 回到三维地图。</p>
  <p>在地点卡片点“从广场出发”查看路线。温泉、梯田等地点可以换终点。点“沿线步行”会回到站前广场，跟着右下角小地图的红线走。点“走到这里”可直接查看目的地。</p>
- <p>街景上方的菜单有 36 个取景点。点相机可以把眼前的画面存成明信片。邮局里有两块木牌，写着 2021 年的神奇海螺和 2024 年的记忆海螺。</p>
+ <p>街景上方的菜单有 52 个取景点。点相机可以把眼前的画面存成明信片。邮局里有两块木牌，写着 2021 年的神奇海螺和 2024 年的记忆海螺。</p>
  <p>网页按方块位置模拟步行和照明。游戏中的碰撞、光照和水面会有差别。</p>
  <h3>造景参考</h3>
  <p>舟屋沿水排开，背面接街，参考了伊根湾。海岬松带参考天桥立，弯曲的田埂参考大山千枚田。海边的松树有斜干和偏向一侧的树冠，山上用高杉和阔叶树混植。</p>
- <a href="guide.html?v=630472007bef#refs" target="_blank" rel="noopener">查看资料出处</a>
+ <a href="guide.html?v=98d92b9e122b#refs" target="_blank" rel="noopener">查看资料出处</a>
  </div>
 </template>
 <script defer src="assets/three.js?v=d414c24c85f4"></script>
-<script defer src="data/atlas.js?v=a5017553421c"></script>
-<script defer src="assets/render.js?v=ae5abed87601"></script>
-<script defer src="assets/app.js?v=e0c0c0cb082f"></script>
+<script defer src="data/atlas.js?v=111624c0388a"></script>
+<script defer src="assets/render.js?v=fb149ec370c7"></script>
+<script defer src="assets/app.js?v=c7da466c8c75"></script>
 </body>
 </html>

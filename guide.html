@@ -34,19 +34,32 @@
 //paste -a</pre>
 <p><code>-a</code> 跳过空气，适合已清空的区域。原世界高处的旧建筑、山体和室内残留方块也会保留。若需换位置，设新原点为 A、B、C，则所有表格坐标分别加 A、B 减 32、C。海面在 B 加 31，最高方块在 B 加 183，注意世界高度限制。</p>
 </section>
+<section id="mine"><h2>西岭矿井怎么恢复</h2>
+<p>井口在 X 241、Y 88、Z 520。沿井口的石阶向西走，北回廊和主巷都通上层采场，再往南下到紫水晶水潭。六种矿石共 1,324 格，挖走后不会自动刷新。</p>
+<p>整图和分块已包含完整矿井。需要恢复采场时才用 <code>maimai_mine.schem</code>。按默认原点，重置范围是 X 99 至 210、Y 36 至 79、Z 456 至 595，共 689,920 格。井口和地表在范围外。</p>
+<p><strong>重置会覆盖范围内的建筑、容器和物品，原有通道会恢复为空气。先备份世界并让所有人离开矿区。</strong>如果整图平移过，以下坐标要加上相同的偏移量。若旋转或翻转过整图，先在副本中对齐图纸。</p>
+<p>在 WorldEdit 7.3.6 中可以用选区第一点定位。先站在安全处，用以下命令预选范围。</p>
+<pre>//schem load maimai_mine
+//pos1 99,36,456
+//placement pos1
+//paste -n</pre>
+<p>核对选区的两个角分别是 (99, 36, 456) 和 (210, 79, 595)。位置和尺寸都正确后再执行以下命令。不要加 <code>-a</code>，否则矿道内新增的方块可能会留下。最后一行把放置点切回玩家位置。</p>
+<pre>//paste
+//placement player</pre>
+</section>
 <section><h2>进入小镇</h2>
 <p>贴好后可以用 <code>/tp @s 500.5 74 534.5</code> 到站前广场。海面为 Y 63，站台为 Y 74，神社平台为 Y 121。外框 X 250 至 689、Z 310 至 749，面积 193,600 格，含梯田、主神社、码头、铁路、林地和水面空隙，占全图约 18.46%。外框以外的 11 间小社供野外探索。</p>
 <p>《NPC站位.csv》以脚所在方块计，插件若接受小数，建议在 X 和 Z 上加 0.5，让角色站在方块正中。名字和职业来自 2021 年的 NyaaPlayerCoser 配置。图纸内没有生物实体、商店价格、任务脚本或自动发车系统。车站的轨道和两侧铁路用于布景。</p>
-<p>六层公共梯田含田埂共 9,168 格。7,445 格耕地用含水木台阶灌溉，改田时请保留水源。地表高度图为 8 位灰度图，每个像素值是地形本身的 Y，水下取河床或海床。建筑与树木的高度不计入。平面图按最高可见方块着色。</p>
-<p>已用 WorldEdit 7.3.6 读取整图、64 个分块和 4 个单体，逐格核对方块状态。命令行版缺少 Java 1.21.1 方块表，测试时使用了 PrismarineJS 的对应数据。整图包含 215 块写有文字的告示牌。</p>
-<p>地图脚本检查了从广场到 115 个目的地的通路和 45 架梯子的上下口。网页中的家具、碰撞、灯光和水面倒影有简化。还没有在服务器里实贴，导入后请检查跨块水流、光照和插件兼容性。</p>
+<p>六层公共梯田含田埂共 8,893 格。7,207 格耕地用含水木台阶灌溉，改田时请保留水源。地表高度图为 8 位灰度图，每个像素值是地形本身的 Y，水下取河床或海床。建筑与树木的高度不计入。平面图按最高可见方块着色。</p>
+<p>已用 WorldEdit 7.3.6 读取整图、64 个分块、4 个建筑单体和矿区重置图纸，逐格核对方块状态。命令行版缺少 Java 1.21.1 方块表，测试时使用了 PrismarineJS 的对应数据。整图包含 241 块写有文字的告示牌。</p>
+<p>地图脚本检查了从广场到 138 个目的地的路线、沿路台阶的朝向和 42 架梯子的上下口。网页中的家具、碰撞、灯光和水面倒影有简化。还没有在服务器里实贴，导入后请检查跨块水流、光照和插件兼容性。</p>
 </section>
 <section id="refs"><h2>造景和技术资料</h2>
 <p>下列链接是布局和植物形态的参考资料。地图和图纸可从导出面板下载。</p>
 <ul>
 <li><a href="https://www.ine-kankou.jp/funaya">伊根町观光协会的舟屋介绍</a>。一面临水，一面接街，作为东岸船屋的空间参考。</li>
 <li><a href="https://www.amanohashidate.jp/spot/amanohashidate/">天桥立观光指南</a>。参考沙岸和松带之间的留白。</li>
-<li><a href="https://senmaida.com/the-oyama-senmaida-hozonkai/">大山千枚田保存会</a>。田埂沿坡面折弯，六级田块通过东侧田间路连接。</li>
+<li><a href="https://senmaida.com/the-oyama-senmaida-hozonkai/">大山千枚田保存会</a>。田埂沿坡面折弯，稻穗坂在六层梯田间折返。</li>
 <li><a href="https://www.japan.travel/en/spot/1128/">日本国家旅游局的伏见稻荷大社介绍</a>。参道用连续鸟居和石灯笼标出上山方向。</li>
 <li><a href="https://plants.ces.ncsu.edu/plants/pinus-thunbergii/">北卡罗来纳州立大学</a>和<a href="https://landscapeplants.oregonstate.edu/plants/pinus-thunbergii">俄勒冈州立大学</a>的日本黑松资料。海风侧树干倾斜，分枝形成偏向一侧的树冠。</li>
 <li><a href="https://github.com/SpongePowered/Schematic-Specification/blob/master/versions/schematic-2.md">Sponge Schematic v2 规范</a>、<a href="https://worldedit.enginehub.org/en/latest/usage/clipboard/">WorldEdit 剪贴板文档</a>和<a href="https://github.com/PrismarineJS/minecraft-data">PrismarineJS 方块数据</a>。三维渲染使用 Three.js r160。</li>

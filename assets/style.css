@@ -277,6 +277,9 @@ iframe{display:block;width:100%;height:min(72dvh,785px);border:0}
   .walking .zoom button+button{border-top:0;border-left:1px solid var(--stroke)}
   .walking #climb{left:0;bottom:92px}
 }
+.pin.underground:before,.pin.underground:after{display:none}
+.pin.underground.compact{border-radius:6px;font-size:12px;line-height:17px;padding:5px 7px}
+.pin.underground.compact .ico{display:none}
 
 #load{z-index:1;pointer-events:none;overflow:hidden;background:#d3e8e0}
 #load img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}

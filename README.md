@@ -8,6 +8,8 @@
 
 从[风铃坂](https://bluesecho.com/maimai/#view=street&place=风铃坂)上山，夜里去[露天风吕](https://bluesecho.com/maimai/#view=street&place=山吹温泉&night=1)或登上[灯塔回廊](https://bluesecho.com/maimai/#view=street&place=潮见灯塔&spot=灯塔回廊&night=1)。[邮局](https://bluesecho.com/maimai/#view=street&place=邮局)留着 2021 年和 2024 年的两块木牌。
 
-导出面板提供 WorldEdit 整图、64 个分块、温泉和庭院单体图纸、平面图及 NPC 站位。[查看导入步骤](https://bluesecho.com/maimai/guide.html)
+从[茶庭石阶](https://bluesecho.com/maimai/#view=street&place=茶庭石阶)去白砂院，沿[稻穗坂](https://bluesecho.com/maimai/#place=稻穗坂)看梯田。过铁桥后往南就是[西岭矿井](https://bluesecho.com/maimai/#place=西岭矿井&inside=1)，南侧石阶通往[下层采场](https://bluesecho.com/maimai/#view=street&place=下层采场)。
+
+导出面板提供 WorldEdit 整图、64 个分块、温泉和庭院单体图纸、矿区重置图纸、平面图及 NPC 站位。[查看导入步骤](https://bluesecho.com/maimai/guide.html)
 
 本站通过 GitHub Pages 从 main 分支的仓库根目录发布。浏览器按需加载地图数据和下载文件。三维渲染使用 [Three.js r160](assets/THREE-LICENSE.txt)。

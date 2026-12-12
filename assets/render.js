@@ -7,8 +7,9 @@ async function makeRenderer(canvas,cells){
   const scene=new THREE.Scene()
   const ortho=new THREE.OrthographicCamera(-1,1,1,-1,1,4200)
   const walking=new THREE.PerspectiveCamera(65,1,.052,410)
-  const unis={reflectPass:{value:0},tide:{value:0},mirrorMap:{value:null},mirrorMatrix:{value:new THREE.Matrix4()},cut:{value:new THREE.Vector4()},roof:{value:256},dir:{value:new THREE.Vector3()},size:{value:0},target:{value:new THREE.Vector3()},night:{value:0},walk:{value:0},px:{value:1}}
+  const unis={mineMode:{value:0},reflectPass:{value:0},tide:{value:0},mirrorMap:{value:null},mirrorMatrix:{value:new THREE.Matrix4()},cut:{value:new THREE.Vector4()},roof:{value:256},dir:{value:new THREE.Vector3()},size:{value:0},target:{value:new THREE.Vector3()},night:{value:0},walk:{value:0},px:{value:1}}
   const clip=`
+    uniform float mineMode;
     uniform vec4 cut;
     uniform float roof;
     uniform float night;
@@ -36,6 +37,8 @@ async function makeRenderer(canvas,cells){
     varying float dist;
     void main(){
       vec3 foot=voxel.xzy+modelMatrix[3].xyz;
+      bool isolated=mineMode>.5;
+      if((isolated&&tone.w<128.)||(!isolated&&mod(floor(tone.w/64.),2.)>.5)){gl_Position=vec4(2.,2.,2.,1.);return;}
       bool inside=interior(foot);
       if(inside&&foot.y>roof){gl_Position=vec4(2.,2.,2.,1.);return;}
       vec3 lo=mod(bounds.yzw,16.)/16.;
@@ -58,6 +61,12 @@ async function makeRenderer(canvas,cells){
       type=voxel.w;amount=bounds.x/15.;
       rgb=tone.xyz/255.;
       if(inside&&type!=8.)rgb=min(vec3(1.),rgb*vec3(1.32,1.24,1.18)+.054);
+      if(isolated){
+        float edge=step(1.,mod(tone.w,2.));
+        float lift=.39+amount*.7;
+        rgb=rgb*(1.25+lift*.58)+vec3(.065,.055,.047);
+        if(type==38.)rgb*=vec3(1.14,1.12,1.10);
+      }
       float occ=corner.y>.5?ambient.y:ambient.x;
       float divisor=corner.x>.5?4.:1.;
       if(corner.z>.5)divisor*=16.;
@@ -122,7 +131,33 @@ async function makeRenderer(canvas,cells){
       }else if(detail>.002){
         float edge=max(gap(uv.x,.018),gap(uv.y,.018));
         c+=rnd*.056*detail;
-        if(type==5.||type==21.){
+        if(type==38.){
+          // 半格踏面沿前缘收一道浅边，正对长阶时也能分清上下两级。
+          float course=fract(2.*p.y);
+          float lip=smoothstep(.78,.97,course);
+          float groove=1.-smoothstep(.018,.14,course);
+          if(side.y<.5)c*=1.+near*(lip*.19-groove*.29-.07*edge);
+          else c*=1.+near*(.06-edge*.11);
+        }else if(type==39.){
+          float heat=hash(floor(p*6.).xyx);
+          c=mix(vec3(.19,.09,.06),vec3(.99,.42,.11),step(.47,heat));
+        }else if(type>=40.&&type<=45.){
+          // 自绘矿石斑块。每个方块面的露头和晶粒由世界坐标决定。
+          vec3 voxelId=floor(coord-surf*.005);
+          vec2 texel=floor(uv*16.);
+          float cell=hash(voxelId+vec3(floor(texel/vec2(3.,2.)),type));
+          float mineral=hash(voxelId+vec3(texel,9.));
+          float coarse=hash(voxelId+vec3(floor((texel+2.)/4.),23.));
+          float hit=step(.66,cell*.59+mineral*.27+coarse*.29);
+          vec3 ore=type==40.?vec3(.08,.085,.097):
+                   type==41.?vec3(.99,.725,.51):
+                   type==42.?(cell>.79?vec3(.28,.848,.709):vec3(.94,.48,.239)):
+                   type==43.?vec3(1.,.76,.128):
+                   type==44.?vec3(.18,.42,.97):vec3(.99,.12,.077);
+          float glint=mod(texel.y,2.)*.36+mineral*.28+.56;
+          c*=1.+(.115*mineral-.087-.14*edge)*near;
+          c=mix(c,ore*glint*(.62+.48*amount),hit*detail);
+        }else if(type==5.||type==21.){
           float row=type==21.?8.:4.;
           vec2 grain=floor(vec2(p.x*3.+.2,p.y*16.));
           float plank=floor(p.y*row);
@@ -204,6 +239,13 @@ async function makeRenderer(canvas,cells){
         float muntin=max(gap(uv.x,.07),gap(uv.y,.054));
         float reflection=.036*step(.86,fract((uv.x-uv.y)*1.67));
         c=rgb*(1.-.38*muntin*detail)+vec3(.044,.065,.09)+reflection*near;
+      }
+      // 井下挡住天光。即使外面是白天，也保留灯光的明暗变化。
+      if(walk>.5&&coord.x<234. && coord.x>92. && coord.z>453. && coord.z<600. && coord.y<94.){
+        float depth=1.-smoothstep(212.,234.,coord.x);
+        float tone=smoothstep(.06,1.,amount);
+        vec3 litStone=c*mix(vec3(.61,.70,.88),vec3(1.35,1.17,.97),tone)+vec3(.16,.079,.028)*tone;
+        c=mix(c,litStone,depth*(1.-night));
       }
       if(night>.001){
         float light=smoothstep(.016,1.,amount);
@@ -514,11 +556,14 @@ async function makeRenderer(canvas,cells){
       oldW=w*dpr;oldH=h*dpr;renderer.setPixelRatio(dpr);renderer.setSize(w,h,false)
     }
     const {x,y,z,angle:a,pitch:b,scale}=view,street=view.street
+    const dig=view.cut?.[5]==='mine'&&!street
+    unis.mineMode.value=dig?1:0
+    renderer.setClearColor(dig?(view.night?0x0f1723:0x1c333b):0x000000,dig?1:0)
     unis.cut.value.fromArray(view.cut||[0,0,0,0])
     unis.roof.value=view.cut?.[4]??256
-    unis.night.value=view.night?1:0;glow.visible=!!view.night
+    unis.night.value=view.night?1:0;glow.visible=!!view.night&&!dig
     unis.walk.value=street?1:0;sky.visible=!!street
-    plaques.visible=!!street||scale>7
+    plaques.visible=!dig&&(!!street||scale>7)
     let camera
     if(street){
       camera=walking
